@@ -395,6 +395,31 @@
   .lock-screen {
     text-align: center; padding: 36px 20px;
   }
+
+  /* 按日期分组折叠卡片 */
+  .day-group {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .day-group-header {
+    padding: 11px 12px;
+    background: var(--surface-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer; user-select: none;
+  }
+  .day-group-header:hover { background: var(--primary-light); }
+  .day-group-header.is-today {
+    background: #EFF5F0;
+    border-left: 3.5px solid var(--primary);
+  }
+  .day-group-title { font-size: 13px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .day-group-meta { font-size: 11px; color: var(--text-sub); display: flex; align-items: center; gap: 6px; }
+  .day-group-body { padding: 8px 8px 2px; border-top: 1px solid var(--border); background: #fff; }
+  .day-arrow { font-size: 12px; color: var(--text-sub); transition: transform 0.15s; display: inline-block; }
+  .day-arrow.open { transform: rotate(90deg); }
 </style>
 </head>
 <body>
@@ -413,7 +438,7 @@
     </div>
     <div class="topbar-actions">
       <button class="user-pill" onclick="openIdentityModal()">
-        <span id="currentUserName">超级管理员</span> ▾
+        <span id="currentUserName">点击登录</span> ▾
       </button>
       <button class="icon-btn" title="切换手机/电脑宽屏视图" onclick="toggleWideMode()">⛶</button>
     </div>
@@ -517,22 +542,37 @@
   </div>
 </div>
 
-<!-- 身份切换弹窗 -->
+<!-- 身份登录弹窗 -->
 <div class="modal-mask" id="identityModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">选择您的身份</div>
+      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.2</span></div>
       <button class="close-btn" onclick="closeModal('identityModal')">✕</button>
     </div>
+    <div id="loginStatusBanner" style="display:none;background:var(--primary-light);color:var(--primary-dark);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:12px;align-items:center;justify-content:space-between;gap:8px;">
+      <span id="loginStatusLabel"></span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-ghost" id="changeMyPinBtn" style="font-size:11px;padding:3px 8px;" onclick="changeMyOwnPin()">改密码</button>
+        <button class="btn btn-danger btn-sm" style="font-size:11px;padding:3px 8px;" onclick="logoutCurrentUser()">退出</button>
+      </div>
+    </div>
     <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px;">
-      普通老师选择自己的姓名即可约课（只能取消自己的预约）；超级管理员拥有门店、教室、老师、系统参数及全员排课管理权限。
+      为防止误操作他人排课，每位老师需输入<b>姓名 + 个人密码</b>登录（手机会自动记住，换人切换需重新验证密码）。
     </p>
     <div class="form-group">
-      <button class="btn btn-admin btn-sm" style="width:100%;margin-bottom:10px;padding:10px;" onclick="switchToSuperAdmin()">
-        🛡️ 切换为「超级管理员」（需密码）
+      <label class="form-label">选择您的姓名（或直接搜索）</label>
+      <input type="text" class="form-control" id="teacherSearchInput" placeholder="输入姓名快速筛选..." oninput="renderIdentityList()" style="margin-bottom:8px;" />
+      <select class="form-control" id="loginTeacherSelect"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">输入个人登录密码</label>
+      <input type="password" class="form-control" id="loginTeacherPin" placeholder="请输入个人密码（初始默认 1234）" onkeydown="if(event.key==='Enter')submitTeacherLogin()" />
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="submitTeacherLogin()">验证并登录</button>
+    <div style="border-top:1px dashed var(--border);padding-top:10px;">
+      <button class="btn btn-admin btn-sm" style="width:100%;padding:9px;" onclick="switchToSuperAdmin()">
+        🛡️ 超级管理员登录（店长/排课管理）
       </button>
-      <input type="text" class="form-control" id="teacherSearchInput" placeholder="搜索老师姓名..." oninput="renderIdentityList()" style="margin-bottom:8px;" />
-      <div class="tag-list" id="identityTeacherList" style="max-height:240px;overflow-y:auto;"></div>
     </div>
   </div>
 </div>
@@ -541,14 +581,20 @@
 <div class="modal-mask" id="batchTeacherModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">批量录入私教老师</div>
+      <div class="modal-title">批量录入私教老师（可同时设密码）</div>
       <button class="close-btn" onclick="closeModal('batchTeacherModal')">✕</button>
     </div>
     <p style="font-size:12px;color:var(--text-sub);margin:0 0 8px;">
-      直接把 25 位老师的姓名粘贴到下方（支持<b>每行一个</b>，或用<b>空格 / 逗号 / 顿号</b>隔开），系统会自动去重并一键导入：
+      支持两种格式（每行一位老师）：<br/>
+      ① <b>只写姓名</b>（自动分配下方默认初始密码）<br/>
+      ② <b>姓名 密码</b>（用空格或冒号隔开，如用手机号后4位：<code>张敏 5821</code>）
     </p>
     <div class="form-group">
-      <textarea class="form-control" id="batchTeacherTextarea" placeholder="例如：&#10;张敏&#10;李悦&#10;王婷&#10;或：张敏、李悦、王婷"></textarea>
+      <label class="form-label">未单独写密码时的默认初始密码</label>
+      <input type="text" class="form-control" id="batchDefaultPin" value="1234" placeholder="例如：1234" />
+    </div>
+    <div class="form-group">
+      <textarea class="form-control" id="batchTeacherTextarea" placeholder="例如：&#10;张敏 5821&#10;李悦 3390&#10;王婷"></textarea>
     </div>
     <button class="btn btn-primary" onclick="confirmBatchTeachers()">一键导入名单</button>
   </div>
@@ -616,7 +662,7 @@ const DEFAULT_TEACHERS = [];
 const LS_KEYS = {
   config: 'hui_pilates_cfg_v2',
   bookings: 'hui_pilates_bookings_v2',
-  identity: 'hui_pilates_identity_v3',
+  identity: 'hui_pilates_identity_v2',
   cloud: 'hui_pilates_cloud_v2'
 };
 
@@ -630,7 +676,9 @@ let state = {
   selectedStoreId: 's1',
   selectedDate: formatDate(new Date()),
   onlyMine: false,
-  currentUserId: 'GUEST', // 默认未选身份，选老师姓名后约课；超管须输密码
+  expandedDays: {},       // 按日期折叠状态（默认全折叠）
+  showPastGroup: false,   // 历史已结束记录默认折叠
+  currentUserId: 'GUEST', // 默认未登录，首次打开引导选择老师姓名或密码登录超管
   bkDuration: 2,
   cloud: { ...PRESET_CLOUD },
   syncTimer: null
@@ -721,11 +769,16 @@ function saveBookingsLocal() {
 // 3. Supabase 云端多人实时同步引擎
 // ============================================================
 function cloudHeaders() {
-  return {
-    'apikey': state.cloud.anonKey,
-    'Authorization': 'Bearer ' + state.cloud.anonKey,
+  const key = (state.cloud.anonKey || '').trim();
+  const headers = {
+    'apikey': key,
     'Content-Type': 'application/json'
   };
+  // 兼容旧版 JWT anon key (eyJ...) 与新版 sb_publishable_ key
+  if (key.startsWith('eyJ')) {
+    headers['Authorization'] = 'Bearer ' + key;
+  }
+  return headers;
 }
 
 async function fetchCloudAll(silent = false) {
@@ -736,7 +789,10 @@ async function fetchCloudAll(silent = false) {
       fetch(`${base}/rest/v1/pilates_bookings?select=*&order=booking_date.asc,start_slot.asc`, { headers: cloudHeaders() }),
       fetch(`${base}/rest/v1/pilates_config?select=*`, { headers: cloudHeaders() })
     ]);
-    if (!bkRes.ok) throw new Error('拉取预约失败');
+    if (!bkRes.ok) {
+      const errText = await bkRes.text().catch(() => '');
+      throw new Error(`拉取失败(${bkRes.status})：${errText.slice(0, 80)}`);
+    }
     const bkRows = await bkRes.json();
     state.bookings = bkRows.map(r => ({
       id: r.id,
@@ -760,14 +816,14 @@ async function fetchCloudAll(silent = false) {
         if (v.stores?.length) state.stores = v.stores;
         if (v.rooms?.length) state.rooms = v.rooms;
         if (Array.isArray(v.teachers)) state.teachers = v.teachers;
-        if (v.settings) { const { adminPin, ...cloudSettings } = v.settings; state.settings = { ...state.settings, ...cloudSettings }; }
+        if (v.settings) state.settings = { ...DEFAULT_SETTINGS, ...v.settings };
       }
     }
     render();
     if (!silent) showToast('已与云端同步最新数据');
   } catch (err) {
     console.error(err);
-    if (!silent) showToast('云端同步失败，请检查网络或密钥');
+    if (!silent) showToast('云端同步失败：' + (err.message || '请检查 SQL 建表或密钥'));
   }
 }
 
@@ -783,7 +839,7 @@ async function pushConfigToCloud() {
         stores: state.stores,
         rooms: state.rooms,
         teachers: state.teachers,
-        settings: { ...state.settings, adminPin: undefined }
+        settings: state.settings
       }
     })
   });
@@ -849,13 +905,15 @@ function updateChromeUI() {
   const userEl = document.getElementById('currentUserName');
   if (isSuperAdmin()) {
     userEl.textContent = '🛡️ 超级管理员';
+  } else if (state.currentUserId === 'GUEST') {
+    userEl.textContent = '👤 点击选择身份';
   } else {
     const t = state.teachers.find(x => x.id === state.currentUserId);
     if (t) {
       userEl.textContent = t.name + '老师';
     } else {
       state.currentUserId = 'GUEST';
-      userEl.textContent = '👤 请选择身份';
+      userEl.textContent = '👤 点击选择身份';
     }
   }
 
@@ -901,7 +959,7 @@ function renderScheduleView() {
   const setupBanner = (!state.teachers.length) ? `
     <div class="setup-banner">
       <div><strong>👋 欢迎使用慧普拉提教室预约系统！</strong><br/>4家门店与15间教室已就绪，请先录入您的私教老师名单。</div>
-      <button class="btn btn-admin btn-sm" onclick="switchTab('settings');openBatchTeacherModal()">批量录入老师</button>
+      <button class="btn btn-admin btn-sm" onclick="isSuperAdmin() ? (switchTab('settings'), openBatchTeacherModal()) : switchTab('settings')">去录入老师</button>
     </div>
   ` : '';
 
@@ -1008,12 +1066,23 @@ function renderScheduleView() {
 function renderMineView() {
   const admin = isSuperAdmin();
   const todayStr = formatDate(new Date());
+  const tomorrowStr = formatDate(new Date(Date.now() + 86400000));
+  const dows = ['日','一','二','三','四','五','六'];
+
   const list = state.bookings
     .filter(b => admin ? true : b.teacherId === state.currentUserId)
     .sort((a, b) => (a.date + String(a.startSlot).padStart(2, '0')).localeCompare(b.date + String(b.startSlot).padStart(2, '0')));
 
   const upcoming = list.filter(b => b.date >= todayStr);
-  const past = list.filter(b => b.date < todayStr);
+  const past = list.filter(b => b.date < todayStr).reverse();
+
+  const formatDayLabel = ds => {
+    const d = new Date(ds + 'T00:00:00');
+    const dow = isNaN(d.getTime()) ? '' : '周' + dows[d.getDay()];
+    if (ds === todayStr) return `今天 · ${ds.slice(5)} (${dow})`;
+    if (ds === tomorrowStr) return `明天 · ${ds.slice(5)} (${dow})`;
+    return `${ds} (${dow})`;
+  };
 
   const renderItem = b => {
     const store = state.stores.find(s => s.id === b.storeId);
@@ -1022,7 +1091,7 @@ function renderMineView() {
       <div class="booking-list-item" onclick="openDetailModal('${b.id}')" style="cursor:pointer;">
         <div style="min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-            <span class="badge badge-green">${b.date} ${slotToTime(b.startSlot)}-${slotToTime(b.startSlot + b.durationSlots)}</span>
+            <span class="badge badge-green">${slotToTime(b.startSlot)}-${slotToTime(b.startSlot + b.durationSlots)}</span>
             <span class="badge badge-amber">${escapeHtml(store?.name || '')} · ${escapeHtml(room?.name || '')}</span>
           </div>
           <div style="font-weight:600;font-size:13px;">
@@ -1035,21 +1104,98 @@ function renderMineView() {
     `;
   };
 
+  const renderGroupedDays = (items, keyPrefix) => {
+    const groups = [];
+    const map = {};
+    items.forEach(b => {
+      if (!map[b.date]) {
+        map[b.date] = { date: b.date, list: [] };
+        groups.push(map[b.date]);
+      }
+      map[b.date].list.push(b);
+    });
+
+    return groups.map(g => {
+      const gKey = `${keyPrefix}_${g.date}`;
+      const isOpen = !!state.expandedDays[gKey];
+      const totalHrs = g.list.reduce((a, b) => a + b.durationSlots * 0.5, 0);
+      const isToday = g.date === todayStr;
+      return `
+        <div class="day-group">
+          <div class="day-group-header ${isToday ? 'is-today' : ''}" onclick="toggleDayGroup('${gKey}')">
+            <div class="day-group-title">
+              <span class="day-arrow ${isOpen ? 'open' : ''}">▸</span>
+              <span>${formatDayLabel(g.date)}</span>
+            </div>
+            <div class="day-group-meta">
+              <span class="badge ${isToday ? 'badge-green' : 'badge-gray'}">${g.list.length} 节 · ${totalHrs}h</span>
+            </div>
+          </div>
+          ${isOpen ? `<div class="day-group-body">${g.list.map(renderItem).join('')}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  };
+
+  const upcomingDates = [...new Set(upcoming.map(b => b.date))];
+  const allExpanded = upcomingDates.length > 0 && upcomingDates.every(d => state.expandedDays['up_' + d]);
+
   return `
     <div class="card">
       <div class="card-title">
-        <span>${admin ? '全部门店待上课程' : '我的待上预约'}（${upcoming.length}）</span>
-        <button class="btn btn-primary btn-sm" onclick="openBookingModal()">+ 新建预约</button>
+        <span>${admin ? '全部门店待上课程' : (state.currentUserId === 'GUEST' ? '请先登录查看我的预约' : '我的待上预约')}（${upcoming.length}）</span>
+        <div style="display:flex;gap:6px;">
+          ${!admin && state.currentUserId !== 'GUEST' ? `<button class="btn-ghost" onclick="changeMyOwnPin()">🔑 改密码</button>` : ''}
+          <button class="btn btn-primary btn-sm" onclick="openBookingModal()">+ 新建预约</button>
+        </div>
       </div>
-      ${upcoming.length ? upcoming.map(renderItem).join('') : '<div class="empty-state">暂无待上预约，点击「+ 新建预约」或在看板点击空白时段即可预约</div>'}
+      ${state.currentUserId === 'GUEST'
+        ? '<div class="empty-state">您尚未登录，请点击右上角「点击选择身份」输入姓名与密码登录</div>'
+        : (upcoming.length
+          ? `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--text-sub);">
+              <span>默认按天折叠，点击任意日期展开详情</span>
+              <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="toggleAllUpcomingDays(${!allExpanded})">
+                ${allExpanded ? '全部收起' : '全部展开'}
+              </button>
+            </div>
+            ${renderGroupedDays(upcoming, 'up')}
+          `
+          : '<div class="empty-state">暂无待上预约，点击「+ 新建预约」或在看板点击空白时段即可预约</div>')
+      }
     </div>
-    ${past.length ? `
-      <div class="card">
-        <div class="card-title"><span>历史预约记录（${past.length}）</span></div>
-        ${past.slice().reverse().slice(0, 30).map(renderItem).join('')}
+    ${state.currentUserId !== 'GUEST' && past.length ? `
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="day-group-header" style="padding:12px 14px;" onclick="togglePastGroup()">
+          <div class="day-group-title">
+            <span class="day-arrow ${state.showPastGroup ? 'open' : ''}">▸</span>
+            <span>🗂️ 历史已结束预约（共 ${past.length} 节）</span>
+          </div>
+          <span style="font-size:11px;color:var(--text-muted);">${state.showPastGroup ? '点击收起' : '点击查看'}</span>
+        </div>
+        ${state.showPastGroup ? `<div style="padding:10px 12px 4px;border-top:1px solid var(--border);">${renderGroupedDays(past, 'past')}</div>` : ''}
       </div>
     ` : ''}
   `;
+}
+
+function toggleDayGroup(key) {
+  state.expandedDays[key] = !state.expandedDays[key];
+  render();
+}
+
+function toggleAllUpcomingDays(expand) {
+  const admin = isSuperAdmin();
+  const todayStr = formatDate(new Date());
+  state.bookings
+    .filter(b => (admin ? true : b.teacherId === state.currentUserId) && b.date >= todayStr)
+    .forEach(b => { state.expandedDays['up_' + b.date] = expand; });
+  render();
+}
+
+function togglePastGroup() {
+  state.showPastGroup = !state.showPastGroup;
+  render();
 }
 
 function renderStatsView() {
@@ -1133,11 +1279,13 @@ function renderSettingsView() {
       ${state.teachers.length ? `
         <div class="tag-list">
           ${state.teachers.map(t => `
-            <span class="teacher-chip" onclick="editOrRemoveTeacher('${t.id}')" title="点击可改名或移除">${escapeHtml(t.name)}</span>
+            <span class="teacher-chip" onclick="editOrRemoveTeacher('${t.id}')" title="点击可改名、重置密码或移除">
+              ${escapeHtml(t.name)} <span style="font-size:10px;opacity:0.65;">(${escapeHtml(t.pin || '1234')})</span>
+            </span>
           `).join('')}
         </div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">提示：点击任意老师姓名可修改或删除</div>
-      ` : '<div class="empty-state" style="padding:16px 0;">暂未录入老师，点击右上角「批量录入」可一次粘贴全部 25 位老师姓名</div>'}
+        <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">提示：括号内为该老师当前登录密码，点击任意老师可改名、改密码或移除</div>
+      ` : '<div class="empty-state" style="padding:16px 0;">暂未录入老师，点击右上角「批量录入」可一次粘贴全部 25 位老师姓名及密码</div>'}
     </div>
 
     <div class="card">
@@ -1187,7 +1335,7 @@ function renderSettingsView() {
         <input class="form-control" id="cfgCourseTypes" value="${escapeHtml(state.settings.courseTypes.join('，'))}" />
       </div>
       <div class="form-group">
-        <label class="form-label">超级管理员密码</label>
+        <label class="form-label">超级管理员密码（默认 888888）</label>
         <input type="text" class="form-control" id="cfgAdminPin" value="${escapeHtml(state.settings.adminPin)}" />
       </div>
       <button class="btn btn-admin" style="width:100%;" onclick="saveSystemSettings()">保存系统配置</button>
@@ -1238,7 +1386,7 @@ function toggleOnlyMine() { state.onlyMine = !state.onlyMine; render(); }
 
 function openBookingModal(roomId = null, startSlot = null) {
   if (state.currentUserId === 'GUEST') {
-    showToast('请先选择您的身份');
+    showToast('请先选择您的老师姓名再预约教室');
     openIdentityModal();
     return;
   }
@@ -1459,6 +1607,22 @@ function copyWeChatSummary() {
 // ============================================================
 function openIdentityModal() {
   document.getElementById('teacherSearchInput').value = '';
+  document.getElementById('loginTeacherPin').value = '';
+  const banner = document.getElementById('loginStatusBanner');
+  const label = document.getElementById('loginStatusLabel');
+  const changePinBtn = document.getElementById('changeMyPinBtn');
+  if (isSuperAdmin()) {
+    banner.style.display = 'flex';
+    label.textContent = '当前已登录：🛡️ 超级管理员';
+    changePinBtn.style.display = 'none';
+  } else if (state.currentUserId !== 'GUEST') {
+    const t = state.teachers.find(x => x.id === state.currentUserId);
+    banner.style.display = 'flex';
+    label.textContent = '当前已登录：' + (t ? t.name + '老师' : '');
+    changePinBtn.style.display = 'inline-flex';
+  } else {
+    banner.style.display = 'none';
+  }
   renderIdentityList();
   document.getElementById('identityModal').classList.add('show');
 }
@@ -1466,24 +1630,63 @@ function openIdentityModal() {
 function renderIdentityList() {
   const kw = document.getElementById('teacherSearchInput').value.trim();
   const list = state.teachers.filter(t => !kw || t.name.includes(kw));
-  const box = document.getElementById('identityTeacherList');
+  const sel = document.getElementById('loginTeacherSelect');
   if (!state.teachers.length) {
-    box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:10px 0;">暂未录入私教老师，请以「超级管理员」身份进入后台批量录入。</div>';
+    sel.innerHTML = '<option value="">暂未录入老师，请先用超级管理员登录录入</option>';
     return;
   }
-  box.innerHTML = list.map(t => `
-    <span class="teacher-chip ${state.currentUserId === t.id ? 'active' : ''}" onclick="selectTeacherIdentity('${t.id}')">
-      ${escapeHtml(t.name)}老师
-    </span>
-  `).join('');
+  if (!list.length) {
+    sel.innerHTML = '<option value="">未找到匹配的老师姓名</option>';
+    return;
+  }
+  sel.innerHTML = list.map(t => `<option value="${t.id}">${escapeHtml(t.name)}老师</option>`).join('');
+  if (state.currentUserId !== 'GUEST' && state.currentUserId !== 'SUPER_ADMIN' && list.some(t => t.id === state.currentUserId)) {
+    sel.value = state.currentUserId;
+  }
 }
 
-function selectTeacherIdentity(id) {
-  state.currentUserId = id;
-  localStorage.setItem(LS_KEYS.identity, id);
+function submitTeacherLogin() {
+  const teacherId = document.getElementById('loginTeacherSelect').value;
+  const inputPin = document.getElementById('loginTeacherPin').value.trim();
+  if (!teacherId) return showToast('请先选择您的老师姓名');
+  const teacher = state.teachers.find(t => t.id === teacherId);
+  if (!teacher) return showToast('未找到该老师');
+  const expectedPin = String(teacher.pin || '1234');
+  if (!inputPin) return showToast('请输入您的个人登录密码');
+  if (inputPin !== expectedPin) return showToast('密码错误，请联系店长核对或重置密码');
+
+  state.currentUserId = teacher.id;
+  localStorage.setItem(LS_KEYS.identity, teacher.id);
   closeModal('identityModal');
   render();
-  showToast('已切换为老师身份');
+  showToast(`欢迎回来，${teacher.name}老师！`);
+}
+
+function logoutCurrentUser() {
+  state.currentUserId = 'GUEST';
+  localStorage.setItem(LS_KEYS.identity, 'GUEST');
+  closeModal('identityModal');
+  render();
+  showToast('已退出登录');
+}
+
+async function changeMyOwnPin() {
+  if (isSuperAdmin() || state.currentUserId === 'GUEST') return;
+  const teacher = state.teachers.find(t => t.id === state.currentUserId);
+  if (!teacher) return;
+  const oldPin = prompt('请输入您当前的登录密码：');
+  if (oldPin === null) return;
+  if (oldPin.trim() !== String(teacher.pin || '1234')) return showToast('原密码不正确');
+  const newPin = prompt('请输入新的个人密码（建议4~6位数字，如手机号后4位）：');
+  if (newPin === null) return;
+  if (!newPin.trim() || newPin.trim().length < 4) return showToast('密码至少需要 4 位字符');
+  teacher.pin = newPin.trim();
+  saveConfigLocal();
+  if (state.cloud.enabled) {
+    try { await pushConfigToCloud(); } catch {}
+  }
+  closeModal('identityModal');
+  showToast('个人密码已修改并同步！');
 }
 
 function switchToSuperAdmin() {
@@ -1492,7 +1695,7 @@ function switchToSuperAdmin() {
     showToast('当前已是超级管理员身份');
     return;
   }
-  const pin = prompt('请输入超级管理员密码：');
+  const pin = prompt('请输入超级管理员密码（默认 888888）：');
   if (pin === null) return;
   if (pin.trim() === String(state.settings.adminPin)) {
     state.currentUserId = 'SUPER_ADMIN';
@@ -1523,16 +1726,32 @@ function openBatchTeacherModal() {
 
 function confirmBatchTeachers() {
   const raw = document.getElementById('batchTeacherTextarea').value;
-  const names = raw.split(/[\n,，、\s;；]+/).map(s => s.trim()).filter(Boolean);
-  if (!names.length) return showToast('请输入至少一位老师姓名');
+  const defaultPin = (document.getElementById('batchDefaultPin').value || '1234').trim() || '1234';
+  const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return showToast('请输入至少一位老师姓名');
 
   const existing = new Set(state.teachers.map(t => t.name));
   let added = 0;
-  names.forEach(name => {
-    if (!existing.has(name)) {
-      state.teachers.push({ id: uid('t'), name });
-      existing.add(name);
-      added++;
+
+  lines.forEach(line => {
+    // 若一行内用顿号/逗号/空格列了多个纯姓名（无数字密码），也兼容拆分
+    const pairMatch = line.match(/^([^\s,，:：]+)\s*[:：,\s]\s*([A-Za-z0-9]{4,12})$/);
+    if (pairMatch) {
+      const name = pairMatch[1].trim();
+      const pin = pairMatch[2].trim();
+      if (name && !existing.has(name)) {
+        state.teachers.push({ id: uid('t'), name, pin });
+        existing.add(name);
+        added++;
+      }
+    } else {
+      line.split(/[,，、\s;；]+/).map(s => s.trim()).filter(Boolean).forEach(name => {
+        if (!existing.has(name)) {
+          state.teachers.push({ id: uid('t'), name, pin: defaultPin });
+          existing.add(name);
+          added++;
+        }
+      });
     }
   });
   closeModal('batchTeacherModal');
@@ -1544,9 +1763,11 @@ function addTeacher() {
   const name = prompt('请输入私教老师姓名：');
   if (!name || !name.trim()) return;
   if (state.teachers.some(t => t.name === name.trim())) return showToast('该老师已在名单中');
-  state.teachers.push({ id: uid('t'), name: name.trim() });
+  const pin = prompt(`请为「${name.trim()}老师」设置登录密码（留空默认 1234，建议填手机号后4位）：`, '1234');
+  if (pin === null) return;
+  state.teachers.push({ id: uid('t'), name: name.trim(), pin: (pin.trim() || '1234') });
   syncAfterAdminChange();
-  showToast('已添加老师');
+  showToast('已添加老师及个人密码');
 }
 
 function editOrRemoveTeacher(teacherId) {
@@ -1562,9 +1783,12 @@ function editOrRemoveTeacher(teacherId) {
     }
     return;
   }
+  const nextPin = prompt(`设置/重置「${next.trim()}老师」的登录密码：`, t.pin || '1234');
+  if (nextPin === null) return;
   t.name = next.trim();
+  t.pin = nextPin.trim() || '1234';
   syncAfterAdminChange();
-  showToast('老师姓名已更新');
+  showToast('老师姓名及密码已更新');
 }
 
 function addStore() {
@@ -1742,6 +1966,9 @@ document.querySelectorAll('.modal-mask').forEach(mask => {
 
 loadLocalData();
 render();
+if (state.currentUserId === 'GUEST') {
+  setTimeout(() => openIdentityModal(), 150);
+}
 if (state.cloud.enabled) {
   fetchCloudAll(true);
   startCloudPolling();
