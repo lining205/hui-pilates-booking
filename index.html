@@ -615,7 +615,7 @@ const DEFAULT_TEACHERS = [];
 const LS_KEYS = {
   config: 'hui_pilates_cfg_v2',
   bookings: 'hui_pilates_bookings_v2',
-  identity: 'hui_pilates_identity_v2',
+  identity: 'hui_pilates_identity_v3',
   cloud: 'hui_pilates_cloud_v2'
 };
 
@@ -629,7 +629,7 @@ let state = {
   selectedStoreId: 's1',
   selectedDate: formatDate(new Date()),
   onlyMine: false,
-  currentUserId: 'SUPER_ADMIN', // 默认以超级管理员进入，方便首次录入老师与教室
+  currentUserId: 'GUEST', // 默认未选身份，选老师姓名后约课；超管须输密码
   bkDuration: 2,
   cloud: { ...PRESET_CLOUD },
   syncTimer: null
@@ -759,7 +759,7 @@ async function fetchCloudAll(silent = false) {
         if (v.stores?.length) state.stores = v.stores;
         if (v.rooms?.length) state.rooms = v.rooms;
         if (Array.isArray(v.teachers)) state.teachers = v.teachers;
-        if (v.settings) state.settings = { ...DEFAULT_SETTINGS, ...v.settings };
+        if (v.settings) { const { adminPin, ...cloudSettings } = v.settings; state.settings = { ...state.settings, ...cloudSettings }; }
       }
     }
     render();
@@ -782,7 +782,7 @@ async function pushConfigToCloud() {
         stores: state.stores,
         rooms: state.rooms,
         teachers: state.teachers,
-        settings: state.settings
+        settings: { ...state.settings, adminPin: undefined }
       }
     })
   });
@@ -853,8 +853,8 @@ function updateChromeUI() {
     if (t) {
       userEl.textContent = t.name + '老师';
     } else {
-      state.currentUserId = 'SUPER_ADMIN';
-      userEl.textContent = '🛡️ 超级管理员';
+      state.currentUserId = 'GUEST';
+      userEl.textContent = '👤 请选择身份';
     }
   }
 
@@ -1186,7 +1186,7 @@ function renderSettingsView() {
         <input class="form-control" id="cfgCourseTypes" value="${escapeHtml(state.settings.courseTypes.join('，'))}" />
       </div>
       <div class="form-group">
-        <label class="form-label">超级管理员密码（默认 888888）</label>
+        <label class="form-label">超级管理员密码</label>
         <input type="text" class="form-control" id="cfgAdminPin" value="${escapeHtml(state.settings.adminPin)}" />
       </div>
       <button class="btn btn-admin" style="width:100%;" onclick="saveSystemSettings()">保存系统配置</button>
@@ -1236,6 +1236,11 @@ function selectDate(dateStr) { state.selectedDate = dateStr; render(); }
 function toggleOnlyMine() { state.onlyMine = !state.onlyMine; render(); }
 
 function openBookingModal(roomId = null, startSlot = null) {
+  if (state.currentUserId === 'GUEST') {
+    showToast('请先选择您的身份');
+    openIdentityModal();
+    return;
+  }
   if (!state.teachers.length) {
     showToast('请先在「超管后台」录入至少一位私教老师');
     if (isSuperAdmin()) { switchTab('settings'); openBatchTeacherModal(); }
@@ -1486,7 +1491,7 @@ function switchToSuperAdmin() {
     showToast('当前已是超级管理员身份');
     return;
   }
-  const pin = prompt('请输入超级管理员密码（默认 888888）：');
+  const pin = prompt('请输入超级管理员密码：');
   if (pin === null) return;
   if (pin.trim() === String(state.settings.adminPin)) {
     state.currentUserId = 'SUPER_ADMIN';
