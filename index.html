@@ -818,7 +818,8 @@ async function fetchCloudAll(silent = false) {
         if (v.rooms?.length) state.rooms = v.rooms.map(r => ({ ...r, capacity: getRoomCapacity(r) }));
         if (Array.isArray(v.teachers)) state.teachers = v.teachers;
         if (v.settings) {
-          state.settings = { ...DEFAULT_SETTINGS, ...v.settings };
+          const localAdminPin = state.settings.adminPin;
+          state.settings = { ...DEFAULT_SETTINGS, ...v.settings, adminPin: localAdminPin };
           state.settings.courseTypes = normalizeCourseTypes(state.settings.courseTypes);
         }
       }
@@ -841,7 +842,8 @@ async function pushConfigToCloud() {
       config_key: 'studio_setup',
       config_value: {
         stores: state.stores, rooms: state.rooms,
-        teachers: state.teachers, settings: state.settings
+        teachers: state.teachers,
+        settings: (() => { const { adminPin, ...rest } = state.settings; return rest; })()
       }
     })
   });
@@ -1508,8 +1510,8 @@ function renderSettingsView() {
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">超级管理员密码（默认 888888）</label>
-        <input type="text" class="form-control" id="cfgAdminPin" value="${escapeHtml(state.settings.adminPin)}" />
+        <label class="form-label">超级管理员密码（仅保存在本机，不同步云端）</label>
+        <input type="password" class="form-control" id="cfgAdminPin" value="${escapeHtml(state.settings.adminPin)}" />
       </div>
       <button class="btn btn-admin" style="width:100%;" onclick="saveSystemSettings()">保存配置并同步云端</button>
     </div>
@@ -1913,7 +1915,7 @@ async function changeMyOwnPin() {
 
 function switchToSuperAdmin() {
   if (isSuperAdmin()) { closeModal('identityModal'); return showToast('当前已是超级管理员'); }
-  const pin = prompt('请输入超级管理员密码（默认 888888）：');
+  const pin = prompt('请输入超级管理员密码：');
   if (pin === null) return;
   if (pin.trim() === String(state.settings.adminPin)) {
     state.currentUserId = 'SUPER_ADMIN';
