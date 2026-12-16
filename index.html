@@ -4,13 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>慧普拉提 · 私教教室预约系统</title>
-<meta name="description" content="慧普拉提私教教室在线预约，25 位老师实时同步，点开选姓名即可约房，不撞课。" />
+<meta name="description" content="私教教室在线预约，实时同步不撞课，点开选自己姓名即可约房。" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="慧普拉提 · 教室预约" />
+<meta property="og:title" content="慧普拉提 · 私教教室预约系统" />
 <meta property="og:description" content="私教教室在线预约，实时同步不撞课，点开选自己姓名即可约房。" />
-<meta property="og:image" content="https://lining205.github.io/hui-pilates-booking/share.png" />
-<meta property="og:url" content="https://lining205.github.io/hui-pilates-booking/" />
-<link rel="icon" href="share.png" />
+<meta property="og:image" content="https://lining205.github.io/hui-pilates-booking/share-cover.png" />
+<meta itemprop="name" content="慧普拉提 · 私教教室预约系统" />
+<meta itemprop="description" content="私教教室在线预约，实时同步不撞课，点开选自己姓名即可约房。" />
+<meta itemprop="image" content="https://lining205.github.io/hui-pilates-booking/share-cover.png" />
+<link rel="icon" href="./share-cover.png" />
 <style>
   :root {
     --bg: #F6F4EF;
@@ -31,7 +33,7 @@
     --border: #E6E3DC;
     --shadow: 0 4px 16px rgba(37, 42, 39, 0.06);
     --radius: 14px;
-    --slot-h: 36px; /* 每 30 分钟高度 = 36px (每分钟 1.2px) */
+    --slot-h: 36px;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -45,23 +47,16 @@
   }
 
   .app-shell {
-    max-width: 540px;
-    min-height: 100vh;
-    margin: 0 auto;
-    background: var(--bg);
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    box-shadow: 0 0 40px rgba(0,0,0,0.08);
-    transition: max-width 0.25s ease;
+    max-width: 540px; min-height: 100vh; margin: 0 auto;
+    background: var(--bg); display: flex; flex-direction: column; position: relative;
+    box-shadow: 0 0 40px rgba(0,0,0,0.08); transition: max-width 0.25s ease;
   }
   .app-shell.wide-mode { max-width: 1220px; }
 
   /* 顶部栏 */
   .topbar {
     position: sticky; top: 0; z-index: 40;
-    background: var(--primary);
-    color: #fff;
+    background: var(--primary); color: #fff;
     padding: 12px 14px 10px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
@@ -80,21 +75,13 @@
 
   .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .user-pill {
-    background: rgba(255,255,255,0.18);
-    border: 1px solid rgba(255,255,255,0.3);
-    color: #fff;
-    border-radius: 999px;
-    padding: 5px 10px;
-    font-size: 12px; font-weight: 500;
-    cursor: pointer;
-    display: flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; border-radius: 999px; padding: 5px 10px;
+    font-size: 12px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 4px;
   }
-  .user-pill:hover { background: rgba(255,255,255,0.26); }
   .icon-btn {
-    background: rgba(255,255,255,0.16);
-    border: none; color: #fff;
-    width: 30px; height: 30px; border-radius: 8px;
-    cursor: pointer; font-size: 14px;
+    background: rgba(255,255,255,0.16); border: none; color: #fff;
+    width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 14px;
     display: inline-flex; align-items: center; justify-content: center;
   }
 
@@ -127,8 +114,7 @@
   .date-bar { flex: 1; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
   .date-bar::-webkit-scrollbar { display: none; }
   .date-chip {
-    flex: 0 0 auto; min-width: 52px;
-    background: var(--surface); border: 1.5px solid var(--border);
+    flex: 0 0 auto; min-width: 52px; background: var(--surface); border: 1.5px solid var(--border);
     border-radius: 11px; padding: 5px 7px; text-align: center; cursor: pointer;
   }
   .date-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -142,9 +128,7 @@
     align-items: center; justify-content: center; font-size: 10px; color: var(--primary);
     cursor: pointer; position: relative; min-width: 52px; font-weight: 600;
   }
-  .date-picker-btn input[type="date"] {
-    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
-  }
+  .date-picker-btn input[type="date"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 
   /* 工具栏 */
   .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -176,14 +160,8 @@
   .grid-header-cell:last-child { border-right: none; }
   .room-title { font-size: 12px; font-weight: 700; color: var(--text); }
   .room-tags-row { display: flex; justify-content: center; gap: 3px; flex-wrap: wrap; margin-top: 3px; }
-  .room-tag {
-    display: inline-block; font-size: 10px; color: var(--primary);
-    background: var(--primary-light); padding: 1px 5px; border-radius: 999px;
-  }
-  .room-cap-tag {
-    display: inline-block; font-size: 10px; color: #8B4A1B;
-    background: #FDEBD9; padding: 1px 5px; border-radius: 999px; font-weight: 600;
-  }
+  .room-tag { display: inline-block; font-size: 10px; color: var(--primary); background: var(--primary-light); padding: 1px 5px; border-radius: 999px; }
+  .room-cap-tag { display: inline-block; font-size: 10px; color: #8B4A1B; background: #FDEBD9; padding: 1px 5px; border-radius: 999px; font-weight: 600; }
 
   .grid-body { display: grid; position: relative; }
   .time-col { border-right: 1px solid var(--border); background: #FAF9F6; }
@@ -205,13 +183,11 @@
   .slot-cell.hour-start { border-top: 1px solid #EAE6DD; }
   .slot-cell:hover { background: var(--primary-light); color: var(--primary); }
 
-  /* 彩色预约卡片块（支持并排显示） */
+  /* 彩色预约卡片块 */
   .booking-block {
-    position: absolute;
-    border-radius: 7px; padding: 3px 5px;
+    position: absolute; border-radius: 7px; padding: 3px 5px;
     font-size: 11px; overflow: hidden; cursor: pointer; z-index: 5;
-    border-left: 3.5px solid var(--primary);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+    border-left: 3.5px solid var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.07);
     display: flex; flex-direction: column; justify-content: flex-start;
     transition: transform 0.12s, box-shadow 0.12s;
   }
@@ -220,6 +196,18 @@
   .booking-block.dimmed { opacity: 0.2; }
   .bk-teacher { font-weight: 700; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
   .bk-meta { font-size: 10px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+
+  /* 锁房斜纹卡片块 */
+  .lock-block {
+    position: absolute; left: 2px; right: 2px; z-index: 7;
+    border-radius: 7px; padding: 5px 6px; cursor: pointer;
+    background: repeating-linear-gradient(-45deg, #ECEAE5, #ECEAE5 7px, #E1DED7 7px, #E1DED7 14px);
+    border: 1.5px dashed #999389; color: #4A4640;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    overflow: hidden;
+  }
+  .lock-block-title { font-size: 11px; font-weight: 700; }
+  .lock-block-sub { font-size: 10px; opacity: 0.85; margin-top: 2px; }
 
   .legend {
     display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap;
@@ -242,18 +230,19 @@
   .booking-list-item {
     border: 1px solid var(--border); border-radius: 12px;
     padding: 10px 11px; margin-bottom: 8px; background: var(--surface-soft);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
   .badge-green { background: var(--primary-light); color: var(--primary-dark); }
   .badge-amber { background: var(--accent-light); color: #9C532B; }
   .badge-admin { background: var(--admin-light); color: var(--admin); }
+  .badge-danger { background: var(--danger-light); color: var(--danger); }
   .badge-gray { background: #ECEAE4; color: var(--text-sub); }
 
   /* 统计组件 */
   .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   .stat-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; }
-  .stat-num { font-size: 18px; font-weight: 800; color: var(--primary); }
+  .stat-num { font-size: 17px; font-weight: 800; color: var(--primary); }
   .stat-label { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
 
   .bar-row { margin-bottom: 10px; }
@@ -262,12 +251,17 @@
   .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s; }
 
   .stat-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  .stat-table th {
-    text-align: left; padding: 7px 6px; border-bottom: 1.5px solid var(--border);
-    color: var(--text-sub); font-weight: 600; background: var(--surface-soft);
-  }
+  .stat-table th { text-align: left; padding: 7px 6px; border-bottom: 1.5px solid var(--border); color: var(--text-sub); font-weight: 600; background: var(--surface-soft); }
   .stat-table td { padding: 8px 6px; border-bottom: 1px solid #F0EDE6; }
   .stat-table tr:last-child td { border-bottom: none; }
+
+  /* 操作日志列表 */
+  .log-list { max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); }
+  .log-item { padding: 8px 10px; border-bottom: 1px solid #ECE9E2; font-size: 12px; }
+  .log-item:last-child { border-bottom: none; }
+  .log-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .log-time { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .log-detail { color: var(--text); line-height: 1.45; }
 
   /* 底部导航 */
   .tabbar {
@@ -308,6 +302,7 @@
   /* 表单 */
   .form-group { margin-bottom: 11px; }
   .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 5px; }
+  .req-star { color: var(--danger); margin-left: 2px; }
   .form-control {
     width: 100%; padding: 9px 11px;
     border: 1.5px solid var(--border); border-radius: 10px;
@@ -370,10 +365,7 @@
   .lock-screen { text-align: center; padding: 36px 20px; }
 
   /* 按日期分组折叠卡片 */
-  .day-group {
-    border: 1px solid var(--border); border-radius: 12px;
-    margin-bottom: 8px; overflow: hidden; background: var(--surface);
-  }
+  .day-group { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; background: var(--surface); }
   .day-group-header {
     padding: 11px 12px; background: var(--surface-soft);
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -389,9 +381,12 @@
 </style>
 </head>
 <body>
-<img src="share.png" alt="慧普拉提 · 教室预约" width="300" height="300" style="position:absolute;width:1px;height:1px;opacity:0.01;pointer-events:none;" />
+<!-- 微信转发封面图抓取专用首图 -->
+<div style="width:0;height:0;overflow:hidden;position:absolute;pointer-events:none;" aria-hidden="true">
+  <img src="./share-cover.png" width="360" height="360" alt="慧普拉提 · 私教教室预约系统" />
+</div>
+
 <div class="app-shell" id="appShell">
-  <!-- 顶部栏 -->
   <header class="topbar" id="topbar">
     <div class="brand">
       <div class="brand-logo">慧</div>
@@ -435,11 +430,11 @@
   </nav>
 </div>
 
-<!-- 预约弹窗（自由时间 + 自由课时 + 多色课程） -->
+<!-- 预约 / 修改时间弹窗 -->
 <div class="modal-mask" id="bookingModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">预约私教教室</div>
+      <div class="modal-title" id="bkModalTitle">预约私教教室</div>
       <button class="close-btn" onclick="closeModal('bookingModal')">✕</button>
     </div>
     <div id="bookingConflictAlert" class="alert-box"></div>
@@ -491,8 +486,8 @@
       </div>
     </div>
     <div class="form-group">
-      <label class="form-label">会员姓名（选填）</label>
-      <input type="text" class="form-control" id="bkStudent" placeholder="例如：王女士 / 张总" />
+      <label class="form-label">会员姓名<span class="req-star">*（必填）</span></label>
+      <input type="text" class="form-control" id="bkStudent" placeholder="请填写会员姓名，如：王女士" oninput="validateBookingForm()" />
     </div>
     <div class="form-group">
       <label class="form-label">备注（选填）</label>
@@ -502,11 +497,11 @@
   </div>
 </div>
 
-<!-- 预约详情弹窗 -->
+<!-- 预约 / 锁房详情弹窗 -->
 <div class="modal-mask" id="detailModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">预约详情</div>
+      <div class="modal-title" id="detailModalTitle">预约详情</div>
       <button class="close-btn" onclick="closeModal('detailModal')">✕</button>
     </div>
     <div id="detailContent"></div>
@@ -517,7 +512,7 @@
 <div class="modal-mask" id="identityModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.3</span></div>
+      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.4</span></div>
       <button class="close-btn" onclick="closeModal('identityModal')">✕</button>
     </div>
     <div id="loginStatusBanner" style="display:none;background:var(--primary-light);color:var(--primary-dark);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:12px;align-items:center;justify-content:space-between;gap:8px;">
@@ -558,7 +553,7 @@
     <p style="font-size:12px;color:var(--text-sub);margin:0 0 8px;">
       支持两种格式（每行一位老师）：<br/>
       ① <b>只写姓名</b>（自动分配下方默认初始密码）<br/>
-      ② <b>姓名 密码</b>（用空格或冒号隔开，如用手机号后4位：<code>张敏 5821</code>）
+      ② <b>姓名 密码</b>（用空格或冒号隔开，如：<code>张敏 5821</code>）
     </p>
     <div class="form-group">
       <label class="form-label">未单独写密码时的默认初始密码</label>
@@ -571,11 +566,63 @@
   </div>
 </div>
 
+<!-- 超管锁房弹窗（维修/培训/拍摄） -->
+<div class="modal-mask" id="lockRoomModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">🔒 锁定教室（维修 / 培训 / 拍摄）</div>
+      <button class="close-btn" onclick="closeModal('lockRoomModal')">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--text-sub);margin:0 0 10px;">
+      锁定后该教室在所选时段将禁止所有老师预约（无论单床还是双床），看板会显示灰白斜纹锁定提示。
+    </p>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">选择门店</label>
+        <select class="form-control" id="lkStore" onchange="onLkStoreChange()"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">选择教室</label>
+        <select class="form-control" id="lkRoom"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">锁定日期</label>
+      <input type="date" class="form-control" id="lkDate" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">开始时间（全天默认08:00）</label>
+        <input type="time" class="form-control" id="lkStartTime" value="08:00" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">结束时间（全天默认22:00）</label>
+        <input type="time" class="form-control" id="lkEndTime" value="22:00" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">锁定原因</label>
+      <select class="form-control" id="lkReason">
+        <option value="设备维修">🔧 设备维修</option>
+        <option value="内部培训">📚 内部培训</option>
+        <option value="品牌拍摄">📸 品牌拍摄</option>
+        <option value="清洁保养">✨ 清洁保养</option>
+        <option value="门店活动">🎉 门店活动</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">补充说明（选填）</label>
+      <input type="text" class="form-control" id="lkNote" placeholder="例如：核心床弹簧更换维护" />
+    </div>
+    <button class="btn btn-admin" style="width:100%;" onclick="submitRoomLock()">确认锁定该教室</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 // ============================================================
-// 1. 慧普拉提云端配置 & 系统默认参数 (v2.3)
+// 1. 慧普拉提云端配置 & 系统默认参数 (v2.4)
 // ============================================================
 const PRESET_CLOUD = {
   enabled: true,
@@ -586,16 +633,15 @@ const PRESET_CLOUD = {
 const NEW_DEFAULT_COURSES = ['私教课', '体验课', '筋膜刀私教课', '筋膜刀课'];
 const OLD_DEFAULT_COURSES_SIG = '私教常规课|产后修复|脊柱侧弯/康复|体验评估课|一对二私教';
 
-// 不同课程的专属配色方案（自定义新增课程会自动按顺序分配扩展色）
 const COURSE_PALETTE = [
-  { bg: '#E2F1E7', border: '#3F7054', text: '#1E402D', bar: '#4E7D61' }, // 私教课 - 鼠尾草绿
-  { bg: '#FEF1DC', border: '#D9822B', text: '#6D3D0D', bar: '#E0913E' }, // 体验课 - 暖琥珀橙
-  { bg: '#F1E9FA', border: '#7E52AD', text: '#3F2061', bar: '#8E62BE' }, // 筋膜刀私教课 - 柔雾紫
-  { bg: '#E3F2FB', border: '#2D7EB8', text: '#164566', bar: '#3D8EC9' }, // 筋膜刀课 - 天青蓝
-  { bg: '#FCEAEF', border: '#C95478', text: '#661F36', bar: '#D46688' }, // 扩展色 1 - 玫瑰粉
-  { bg: '#E4F5F3', border: '#2A8C82', text: '#144A44', bar: '#379E93' }, // 扩展色 2 - 青碧色
-  { bg: '#F7EFE6', border: '#9E6B43', text: '#4D311A', bar: '#AD7B52' }, // 扩展色 3 - 暖茶棕
-  { bg: '#F4F3DC', border: '#8D892E', text: '#474512', bar: '#9C983B' }  // 扩展色 4 - 橄榄黄
+  { bg: '#E2F1E7', border: '#3F7054', text: '#1E402D', bar: '#4E7D61' },
+  { bg: '#FEF1DC', border: '#D9822B', text: '#6D3D0D', bar: '#E0913E' },
+  { bg: '#F1E9FA', border: '#7E52AD', text: '#3F2061', bar: '#8E62BE' },
+  { bg: '#E3F2FB', border: '#2D7EB8', text: '#164566', bar: '#3D8EC9' },
+  { bg: '#FCEAEF', border: '#C95478', text: '#661F36', bar: '#D46688' },
+  { bg: '#E4F5F3', border: '#2A8C82', text: '#144A44', bar: '#379E93' },
+  { bg: '#F7EFE6', border: '#9E6B43', text: '#4D311A', bar: '#AD7B52' },
+  { bg: '#F4F3DC', border: '#8D892E', text: '#474512', bar: '#9C983B' }
 ];
 
 const DEFAULT_SETTINGS = {
@@ -604,6 +650,7 @@ const DEFAULT_SETTINGS = {
   closeHour: 22,
   adminPin: '888888',
   notice: '',
+  nextDayUnlockTime: '13:00', // 每天 13:00 后才开放次日及以后预约（留空表示不限制）
   courseTypes: [...NEW_DEFAULT_COURSES]
 };
 
@@ -614,7 +661,6 @@ const DEFAULT_STORES = [
   { id: 's4', name: '中海天玺店', fullName: '慧普拉提中海天玺店' }
 ];
 
-// 每间教室新增 capacity（同时可约组数，默认 1；双核心床教室在超管后台设为 2 即可）
 const DEFAULT_ROOMS = [
   { id: 'r1',  storeId: 's1', name: '1号教室', tag: '核心床', capacity: 1 },
   { id: 'r2',  storeId: 's1', name: '2号教室', tag: '核心床', capacity: 1 },
@@ -636,6 +682,7 @@ const DEFAULT_ROOMS = [
 const LS_KEYS = {
   config: 'hui_pilates_cfg_v2',
   bookings: 'hui_pilates_bookings_v2',
+  logs: 'hui_pilates_logs_v2',
   identity: 'hui_pilates_identity_v2',
   cloud: 'hui_pilates_cloud_v2'
 };
@@ -646,66 +693,63 @@ let state = {
   stores: [],
   rooms: [],
   teachers: [],
+  roomLocks: [],          // 超管锁房列表
   bookings: [],
+  logs: [],               // 系统操作日志
+  logFilter: 'ALL',       // 日志筛选
   selectedStoreId: 's1',
   selectedDate: formatDate(new Date()),
   selectedMonth: formatDate(new Date()).slice(0, 7),
-  statsScope: 'month', // 'month' | 'day' (课程热度切换)
+  statsScope: 'month',
   onlyMine: false,
   expandedDays: {},
   showPastGroup: false,
   currentUserId: 'GUEST',
+  editingBookingId: null, // 若不为 null 则为「修改预约时间」模式
   lastQuickMins: 60,
   cloud: { ...PRESET_CLOUD },
   syncTimer: null
 };
 
 // ============================================================
-// 2. 时间与颜色工具（100% 向下兼容旧槽位数据与新版精确分钟数据）
+// 2. 工具函数
 // ============================================================
 function isSuperAdmin() { return state.currentUserId === 'SUPER_ADMIN'; }
+
+function getCurrentOperatorName() {
+  if (isSuperAdmin()) return '超级管理员';
+  const t = state.teachers.find(x => x.id === state.currentUserId);
+  return t ? (t.name + '老师') : '访客';
+}
 
 function formatDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function getStartMin(b) {
-  // 旧数据存 0~27 槽位索引，新版存 00:00 起的精确分钟数(>=60)
-  return b.startSlot < 60 ? (480 + b.startSlot * 30) : b.startSlot;
+function formatDateTimeShort(isoStr) {
+  const d = isoStr ? new Date(isoStr) : new Date();
+  if (isNaN(d.getTime())) return '';
+  return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-function getDurMin(b) {
-  // 旧数据存 1~12 半小时槽数，新版存精确分钟数(>=15)
-  return b.durationSlots <= 12 ? (b.durationSlots * 30) : b.durationSlots;
-}
-
-function minToTime(totalMins) {
-  const h = Math.floor(totalMins / 60);
-  const m = totalMins % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-}
-
+function getStartMin(b) { return b.startSlot < 60 ? (480 + b.startSlot * 30) : b.startSlot; }
+function getDurMin(b) { return b.durationSlots <= 12 ? (b.durationSlots * 30) : b.durationSlots; }
+function minToTime(m) { return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 function timeToMin(str) {
   if (!str || !str.includes(':')) return null;
   const [h, m] = str.split(':').map(Number);
-  if (isNaN(h) || isNaN(m)) return null;
-  return h * 60 + m;
+  return (isNaN(h) || isNaN(m)) ? null : h * 60 + m;
 }
-
 function fmtHours(mins) {
   const h = mins / 60;
   return Number.isInteger(h) ? String(h) : h.toFixed(2).replace(/0$/, '');
 }
-
-function getRoomCapacity(room) {
-  return Math.max(1, Number(room?.capacity) || 1);
-}
+function getRoomCapacity(room) { return Math.max(1, Number(room?.capacity) || 1); }
 
 function getCourseStyle(courseType) {
   const list = state.settings.courseTypes || NEW_DEFAULT_COURSES;
   let idx = list.indexOf(courseType);
   if (idx < 0) {
-    // 兼容历史旧课程名称
     let hash = 0;
     for (let i = 0; i < String(courseType || '').length; i++) hash = (hash * 31 + courseType.charCodeAt(i)) % COURSE_PALETTE.length;
     idx = Math.abs(hash);
@@ -713,24 +757,21 @@ function getCourseStyle(courseType) {
   return COURSE_PALETTE[idx % COURSE_PALETTE.length];
 }
 
-function uid(prefix = 'bk') {
-  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-}
+function uid(prefix = 'bk') { return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`; }
 
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  el._t = setTimeout(() => el.classList.remove('show'), 2700);
 }
 
 // ============================================================
-// 3. 本地存储与云端同步
+// 3. 存储、日志记录与云端同步
 // ============================================================
 function normalizeCourseTypes(types) {
   if (!Array.isArray(types) || !types.length) return [...NEW_DEFAULT_COURSES];
-  // 如果云端/本地还是旧版未改动的默认课程列表，自动平滑升级为新版 4 类课程
   if (types.join('|') === OLD_DEFAULT_COURSES_SIG) return [...NEW_DEFAULT_COURSES];
   return types;
 }
@@ -742,12 +783,14 @@ function loadLocalData() {
       state.stores = cfg.stores;
       state.rooms = cfg.rooms.map(r => ({ ...r, capacity: getRoomCapacity(r) }));
       state.teachers = Array.isArray(cfg.teachers) ? cfg.teachers : [];
+      state.roomLocks = Array.isArray(cfg.roomLocks) ? cfg.roomLocks : [];
       state.settings = { ...DEFAULT_SETTINGS, ...(cfg.settings || {}) };
       state.settings.courseTypes = normalizeCourseTypes(state.settings.courseTypes);
     } else {
       state.stores = JSON.parse(JSON.stringify(DEFAULT_STORES));
       state.rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
       state.teachers = [];
+      state.roomLocks = [];
       state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
       saveConfigLocal();
     }
@@ -755,15 +798,15 @@ function loadLocalData() {
     const bks = JSON.parse(localStorage.getItem(LS_KEYS.bookings) || 'null');
     state.bookings = Array.isArray(bks) ? bks : [];
 
+    const logs = JSON.parse(localStorage.getItem(LS_KEYS.logs) || 'null');
+    state.logs = Array.isArray(logs) ? logs : [];
+
     const id = localStorage.getItem(LS_KEYS.identity);
     if (id) state.currentUserId = id;
 
     const cloud = JSON.parse(localStorage.getItem(LS_KEYS.cloud) || 'null');
-    if (PRESET_CLOUD.enabled && PRESET_CLOUD.url && PRESET_CLOUD.anonKey) {
-      state.cloud = { ...PRESET_CLOUD };
-    } else if (cloud && cloud.url && cloud.anonKey) {
-      state.cloud = cloud;
-    }
+    if (PRESET_CLOUD.enabled && PRESET_CLOUD.url && PRESET_CLOUD.anonKey) state.cloud = { ...PRESET_CLOUD };
+    else if (cloud && cloud.url && cloud.anonKey) state.cloud = cloud;
 
     if (state.stores.length && !state.stores.some(s => s.id === state.selectedStoreId)) {
       state.selectedStoreId = state.stores[0].id;
@@ -773,19 +816,57 @@ function loadLocalData() {
 
 function saveConfigLocal() {
   localStorage.setItem(LS_KEYS.config, JSON.stringify({
-    stores: state.stores, rooms: state.rooms, teachers: state.teachers, settings: state.settings
+    stores: state.stores, rooms: state.rooms, teachers: state.teachers,
+    roomLocks: state.roomLocks, settings: state.settings
   }));
 }
-
-function saveBookingsLocal() {
-  localStorage.setItem(LS_KEYS.bookings, JSON.stringify(state.bookings));
-}
+function saveBookingsLocal() { localStorage.setItem(LS_KEYS.bookings, JSON.stringify(state.bookings)); }
+function saveLogsLocal() { localStorage.setItem(LS_KEYS.logs, JSON.stringify(state.logs.slice(0, 300))); }
 
 function cloudHeaders() {
   const key = (state.cloud.anonKey || '').trim();
   const headers = { 'apikey': key, 'Content-Type': 'application/json' };
   if (key.startsWith('eyJ')) headers['Authorization'] = 'Bearer ' + key;
   return headers;
+}
+
+async function recordLog(action, detail) {
+  const entry = {
+    id: uid('log'),
+    operator: getCurrentOperatorName(),
+    action,
+    detail,
+    created_at: new Date().toISOString()
+  };
+  state.logs.unshift(entry);
+  if (state.logs.length > 300) state.logs.length = 300;
+  saveLogsLocal();
+
+  if (state.cloud.enabled && state.cloud.url && state.cloud.anonKey) {
+    try {
+      const base = state.cloud.url.replace(/\/+$/, '');
+      await fetch(`${base}/rest/v1/pilates_logs`, {
+        method: 'POST', headers: cloudHeaders(),
+        body: JSON.stringify(entry)
+      });
+    } catch {}
+  }
+}
+
+async function fetchCloudLogs(silent = true) {
+  if (!state.cloud.enabled) return;
+  try {
+    const base = state.cloud.url.replace(/\/+$/, '');
+    const res = await fetch(`${base}/rest/v1/pilates_logs?select=*&order=created_at.desc&limit=200`, { headers: cloudHeaders() });
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows)) {
+        state.logs = rows;
+        saveLogsLocal();
+      }
+    }
+  } catch {}
+  if (!silent) { render(); showToast('操作日志已刷新'); }
 }
 
 async function fetchCloudAll(silent = false) {
@@ -817,6 +898,7 @@ async function fetchCloudAll(silent = false) {
         if (v.stores?.length) state.stores = v.stores;
         if (v.rooms?.length) state.rooms = v.rooms.map(r => ({ ...r, capacity: getRoomCapacity(r) }));
         if (Array.isArray(v.teachers)) state.teachers = v.teachers;
+        if (Array.isArray(v.roomLocks)) state.roomLocks = v.roomLocks;
         if (v.settings) {
           const localAdminPin = state.settings.adminPin;
           state.settings = { ...DEFAULT_SETTINGS, ...v.settings, adminPin: localAdminPin };
@@ -824,6 +906,7 @@ async function fetchCloudAll(silent = false) {
         }
       }
     }
+    if (isSuperAdmin()) await fetchCloudLogs(true);
     render();
     if (!silent) showToast('已与云端同步最新数据');
   } catch (err) {
@@ -842,7 +925,7 @@ async function pushConfigToCloud() {
       config_key: 'studio_setup',
       config_value: {
         stores: state.stores, rooms: state.rooms,
-        teachers: state.teachers,
+        teachers: state.teachers, roomLocks: state.roomLocks,
         settings: (() => { const { adminPin, ...rest } = state.settings; return rest; })()
       }
     })
@@ -856,24 +939,57 @@ function startCloudPolling() {
 }
 
 // ============================================================
-// 4. 精确分钟级防撞课 + 双核心床并发容量校验
+// 4. 规则与冲突校验（13:00 放号、锁房拦截、双床同老师2次、会员必填）
 // ============================================================
+function checkNextDayUnlockRule(targetDate) {
+  if (isSuperAdmin()) return null; // 超级管理员不受放号时间限制
+  const unlockStr = (state.settings.nextDayUnlockTime || '').trim();
+  if (!unlockStr) return null;
+  const unlockMin = timeToMin(unlockStr);
+  if (unlockMin === null) return null;
+
+  const now = new Date();
+  const todayStr = formatDate(now);
+  if (targetDate > todayStr) {
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    if (nowMin < unlockMin) {
+      return `⏳ 为避免提前抢房，每日 ${unlockStr} 后才开放次日及以后房间预约（当前尚未到放号时间）`;
+    }
+  }
+  return null;
+}
+
 function checkConflicts({ roomId, teacherId, date, startMin, endMin, ignoreId = null }) {
+  // 0) 下午 13:00 后才能约次日房间规则
+  const unlockErr = checkNextDayUnlockRule(date);
+  if (unlockErr) return { type: 'unlock', message: unlockErr };
+
   const openMin = state.settings.openHour * 60;
   const closeMin = state.settings.closeHour * 60;
-  if (endMin <= startMin) {
-    return { type: 'range', message: '结束时间必须晚于开始时间' };
-  }
-  if (endMin - startMin < 15) {
-    return { type: 'range', message: '单次预约时长至少需要 15 分钟' };
-  }
+  if (endMin <= startMin) return { type: 'range', message: '结束时间必须晚于开始时间' };
+  if (endMin - startMin < 15) return { type: 'range', message: '单次预约时长至少需要 15 分钟' };
   if (startMin < openMin || endMin > closeMin) {
     return { type: 'range', message: `预约时间需在营业时间内（${minToTime(openMin)} - ${minToTime(closeMin)}）` };
   }
 
-  // 1) 老师分身冲突检查
+  // 1) 超管锁房拦截（维修/培训/拍摄）
+  const lockHit = state.roomLocks.find(l =>
+    l.roomId === roomId && l.date === date && l.startMin < endMin && l.endMin > startMin
+  );
+  if (lockHit) {
+    return {
+      type: 'lock',
+      message: `🔒 该教室在 ${minToTime(lockHit.startMin)}-${minToTime(lockHit.endMin)} 已被管理员锁定（原因：${lockHit.reason}${lockHit.note ? ' - ' + lockHit.note : ''}）`
+    };
+  }
+
+  const room = state.rooms.find(r => r.id === roomId);
+  const cap = getRoomCapacity(room);
+
+  // 2) 老师分身冲突：双床教室(cap>=2)允许同一老师在同一教室占用2次；跨教室仍拦截！
   const teacherConflict = state.bookings.find(b => {
     if (b.id === ignoreId || b.teacherId !== teacherId || b.date !== date) return false;
+    if (cap >= 2 && b.roomId === roomId) return false; // 同双床教室放行
     const bs = getStartMin(b), be = bs + getDurMin(b);
     return bs < endMin && be > startMin;
   });
@@ -883,13 +999,11 @@ function checkConflicts({ roomId, teacherId, date, startMin, endMin, ignoreId = 
     const bs = getStartMin(teacherConflict), be = bs + getDurMin(teacherConflict);
     return {
       type: 'teacher',
-      message: `老师时间冲突！「${teacherConflict.teacherName}老师」在 ${minToTime(bs)}-${minToTime(be)} 已约了 ${s?.name || ''}·${r?.name || ''}`
+      message: `老师跨教室冲突！「${teacherConflict.teacherName}老师」在 ${minToTime(bs)}-${minToTime(be)} 已约了 ${s?.name || ''}·${r?.name || ''}`
     };
   }
 
-  // 2) 教室容量并发检查（支持双核心床同时约 2 组）
-  const room = state.rooms.find(r => r.id === roomId);
-  const cap = getRoomCapacity(room);
+  // 3) 教室容量并发检查
   const overlapping = state.bookings.filter(b => {
     if (b.id === ignoreId || b.roomId !== roomId || b.date !== date) return false;
     const bs = getStartMin(b), be = bs + getDurMin(b);
@@ -897,7 +1011,6 @@ function checkConflicts({ roomId, teacherId, date, startMin, endMin, ignoreId = 
   });
 
   if (overlapping.length > 0) {
-    // 扫描线精确计算 [startMin, endMin) 内任意时刻最大并发组数
     const checkPoints = [startMin];
     overlapping.forEach(b => {
       const bs = getStartMin(b);
@@ -921,12 +1034,7 @@ function checkConflicts({ roomId, teacherId, date, startMin, endMin, ignoreId = 
           : `撞时间！该教室在此时间段已被「${names}」预约`
       };
     }
-    return {
-      type: 'ok_shared',
-      remaining: cap - maxConc,
-      cap,
-      existingCount: maxConc
-    };
+    return { type: 'ok_shared', remaining: cap - maxConc, cap, existingCount: maxConc };
   }
 
   return null;
@@ -948,7 +1056,7 @@ function updateChromeUI() {
 
   document.getElementById('syncStatusText').innerHTML = state.cloud.enabled
     ? `<span class="sync-dot"></span> 云端多人实时同步已开启`
-    : `<span class="sync-dot local"></span> 本地模式（可在超管后台接入云同步）`;
+    : `<span class="sync-dot local"></span> 本地模式`;
 
   const noticeBar = document.getElementById('noticeBar');
   if (state.settings.notice && state.settings.notice.trim()) {
@@ -963,7 +1071,8 @@ function switchTab(tab) {
   state.tab = tab;
   document.querySelectorAll('.tab-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
   document.getElementById('fabAddBtn').style.display = (tab === 'schedule' || tab === 'mine') ? 'flex' : 'none';
-  render();
+  if (tab === 'settings' && isSuperAdmin() && state.cloud.enabled) fetchCloudLogs(true).then(() => render());
+  else render();
 }
 
 function toggleWideMode() { document.getElementById('appShell').classList.toggle('wide-mode'); }
@@ -977,7 +1086,6 @@ function render() {
   else if (state.tab === 'settings') main.innerHTML = renderSettingsView();
 }
 
-// 为同一教室内的并发预约分配左右并排通道（lane），防止双核心床卡片重叠遮挡
 function layoutRoomBookings(bookings, roomCap) {
   const sorted = bookings.slice().sort((a, b) => getStartMin(a) - getStartMin(b) || getDurMin(b) - getDurMin(a));
   const laneEnds = [];
@@ -988,8 +1096,7 @@ function layoutRoomBookings(bookings, roomCap) {
     else laneEnds[lane] = e;
     return { booking: b, lane, s, e };
   });
-  const totalLanes = Math.max(roomCap, laneEnds.length, 1);
-  return { placed, totalLanes };
+  return { placed, totalLanes: Math.max(roomCap, laneEnds.length, 1) };
 }
 
 function renderScheduleView() {
@@ -997,6 +1104,13 @@ function renderScheduleView() {
     <div class="setup-banner">
       <div><strong>👋 欢迎使用慧普拉提教室预约系统！</strong><br/>4家门店与15间教室已就绪，请先录入私教老师名单。</div>
       <button class="btn btn-admin btn-sm" onclick="isSuperAdmin() ? (switchTab('settings'), openBatchTeacherModal()) : switchTab('settings')">去录入老师</button>
+    </div>
+  ` : '';
+
+  const unlockNotice = checkNextDayUnlockRule(state.selectedDate);
+  const unlockTipHtml = unlockNotice ? `
+    <div style="background:#FFF6EC;border:1px solid #F0D2B4;color:#8E4A16;border-radius:10px;padding:7px 10px;margin-bottom:8px;font-size:12px;">
+      ${escapeHtml(unlockNotice)}
     </div>
   ` : '';
 
@@ -1011,7 +1125,6 @@ function renderScheduleView() {
     `;
   }).join('');
 
-  // 每天自动刷新未来 14 天 + 右侧支持跳转任意日期
   const dows = ['日','一','二','三','四','五','六'];
   let dateChipsHtml = '';
   let in14Days = false;
@@ -1032,18 +1145,13 @@ function renderScheduleView() {
   if (!in14Days) {
     const d = new Date(state.selectedDate + 'T00:00:00');
     const dow = isNaN(d.getTime()) ? '' : '周' + dows[d.getDay()];
-    dateChipsHtml = `
-      <div class="date-chip active">
-        <div class="dow">${dow}</div>
-        <div class="dom">${state.selectedDate.slice(5)}</div>
-      </div>
-    ` + dateChipsHtml;
+    dateChipsHtml = `<div class="date-chip active"><div class="dow">${dow}</div><div class="dom">${state.selectedDate.slice(5)}</div></div>` + dateChipsHtml;
   }
 
   const rooms = state.rooms.filter(r => r.storeId === state.selectedStoreId);
   const openMin = state.settings.openHour * 60;
   const totalHalfHours = Math.max(2, (state.settings.closeHour - state.settings.openHour) * 2);
-  const pxPerMin = 36 / 30; // 1.2px / 分钟
+  const pxPerMin = 36 / 30;
   const colTemplate = `48px repeat(${Math.max(1, rooms.length)}, minmax(98px, 1fr))`;
 
   const headerCells = `
@@ -1071,10 +1179,11 @@ function renderScheduleView() {
   const roomColsHtml = rooms.map(r => {
     const cap = getRoomCapacity(r);
     const roomBookings = state.bookings.filter(b => b.roomId === r.id && b.date === state.selectedDate);
+    const roomDayLocks = state.roomLocks.filter(l => l.roomId === r.id && l.date === state.selectedDate);
+
     let cellsHtml = '';
     for (let s = 0; s < totalHalfHours; s++) {
-      const cellMin = openMin + s * 30;
-      cellsHtml += `<div class="slot-cell ${s % 2 === 0 ? 'hour-start' : ''}" onclick="openBookingModal('${r.id}', ${cellMin})">+</div>`;
+      cellsHtml += `<div class="slot-cell ${s % 2 === 0 ? 'hour-start' : ''}" onclick="openBookingModal('${r.id}', ${openMin + s * 30})">+</div>`;
     }
 
     const { placed, totalLanes } = layoutRoomBookings(roomBookings, cap);
@@ -1097,13 +1206,24 @@ function renderScheduleView() {
       `;
     }).join('');
 
-    return `<div class="room-col">${cellsHtml}${blocksHtml}</div>`;
+    const locksHtml = roomDayLocks.map(l => {
+      const top = Math.max(0, (l.startMin - openMin) * pxPerMin) + 1;
+      const height = Math.max(28, (l.endMin - l.startMin) * pxPerMin - 2);
+      return `
+        <div class="lock-block" style="top:${top}px;height:${height}px;" onclick="event.stopPropagation();openLockDetailModal('${l.id}')">
+          <div class="lock-block-title">🔒 ${escapeHtml(l.reason)}</div>
+          <div class="lock-block-sub">${minToTime(l.startMin)}-${minToTime(l.endMin)}</div>
+        </div>
+      `;
+    }).join('');
+
+    return `<div class="room-col">${cellsHtml}${blocksHtml}${locksHtml}</div>`;
   }).join('');
 
   const legendItems = (state.settings.courseTypes || NEW_DEFAULT_COURSES).map(ct => {
     const st = getCourseStyle(ct);
     return `<div class="legend-item"><span class="legend-box" style="background:${st.bg};border:1.5px solid ${st.border};"></span>${escapeHtml(ct)}</div>`;
-  }).join('');
+  }).join('') + `<div class="legend-item"><span class="legend-box" style="background:#E1DED7;border:1px dashed #888;"></span>已锁房</div>`;
 
   return `
     ${setupBanner}
@@ -1111,17 +1231,18 @@ function renderScheduleView() {
     <div class="date-row">
       <div class="date-bar">${dateChipsHtml}</div>
       <div class="date-picker-btn" title="选择任意日期">
-        <span style="font-size:15px;">📅</span>
-        <span>选日期</span>
+        <span style="font-size:15px;">📅</span><span>选日期</span>
         <input type="date" value="${state.selectedDate}" onchange="if(this.value)selectDate(this.value)" />
       </div>
     </div>
+    ${unlockTipHtml}
     <div class="toolbar">
       <div class="toolbar-left">
         ${!isSuperAdmin() && state.currentUserId !== 'GUEST' ? `<button class="chip-toggle ${state.onlyMine ? 'active' : ''}" onclick="toggleOnlyMine()">只看我的课</button>` : ''}
         <button class="btn-ghost" onclick="copyWeChatSummary()">📋 复制当日群播报</button>
       </div>
       <div style="display:flex;gap:6px;">
+        ${isSuperAdmin() ? `<button class="btn-ghost" onclick="openLockRoomModal()">🔒 锁教室</button>` : ''}
         ${state.cloud.enabled ? `<button class="btn-ghost" onclick="fetchCloudAll(false)">🔄 刷新</button>` : ''}
       </div>
     </div>
@@ -1166,18 +1287,21 @@ function renderMineView() {
     const st = getCourseStyle(b.courseType);
     return `
       <div class="booking-list-item" onclick="openDetailModal('${b.id}')" style="cursor:pointer;border-left:3.5px solid ${st.border};">
-        <div style="min-width:0;">
+        <div style="min-width:0;flex:1;">
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
             <span class="badge badge-green">${minToTime(s)}-${minToTime(s + dur)} (${fmtHours(dur)}h)</span>
             <span class="badge" style="background:${st.bg};color:${st.text};">${escapeHtml(b.courseType)}</span>
             <span class="badge badge-gray">${escapeHtml(store?.name || '')}·${escapeHtml(room?.name || '')}</span>
           </div>
           <div style="font-weight:600;font-size:13px;">
-            ${escapeHtml(b.teacherName)}老师 ${b.studentName ? '· 会员：' + escapeHtml(b.studentName) : ''}
+            ${escapeHtml(b.teacherName)}老师 · 会员：${escapeHtml(b.studentName || '未填')}
           </div>
           ${b.notes ? `<div style="font-size:12px;color:var(--text-sub);margin-top:2px;">备注：${escapeHtml(b.notes)}</div>` : ''}
         </div>
-        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteBooking('${b.id}')">取消</button>
+        <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">
+          <button class="btn-ghost" style="padding:4px 8px;font-size:11px;justify-content:center;" onclick="event.stopPropagation();openEditBookingModal('${b.id}')">✏️ 改时间</button>
+          <button class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:11px;" onclick="event.stopPropagation();deleteBooking('${b.id}')">取消</button>
+        </div>
       </div>
     `;
   };
@@ -1228,7 +1352,7 @@ function renderMineView() {
         : (upcoming.length
           ? `
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--text-sub);">
-              <span>默认按天自动折叠，点击日期展开详情</span>
+              <span>默认按天自动折叠，点击日期展开可改时间或取消</span>
               <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="toggleAllUpcomingDays(${!allExpanded})">
                 ${allExpanded ? '全部收起' : '全部展开'}
               </button>
@@ -1264,7 +1388,6 @@ function toggleAllUpcomingDays(expand) {
   render();
 }
 
-// 全面升级的门店统计视图（当天+当月老师课时累计、门店使用率累计、课程项目热度统计）
 function renderStatsView() {
   const dayStr = state.selectedDate;
   const monthStr = state.selectedMonth;
@@ -1273,47 +1396,36 @@ function renderStatsView() {
 
   const dayMins = dayBks.reduce((a, b) => a + getDurMin(b), 0);
   const monthMins = monthBks.reduce((a, b) => a + getDurMin(b), 0);
-
-  // 总有效容量（含双核心床的2倍容量），按每组每天有效营业 10 小时参考
   const totalSlotsCap = state.rooms.reduce((a, r) => a + getRoomCapacity(r), 0);
   const dayUtil = totalSlotsCap ? Math.min(100, Math.round((dayMins / (totalSlotsCap * 600)) * 100)) : 0;
 
-  // 当月已过天数（用于计算当月累计使用率）
   const [my, mm] = monthStr.split('-').map(Number);
   const today = new Date();
   const daysInMonth = new Date(my, mm, 0).getDate();
   const activeDaysInMonth = (today.getFullYear() === my && (today.getMonth() + 1) === mm) ? Math.max(1, today.getDate()) : daysInMonth;
   const monthUtil = totalSlotsCap ? Math.min(100, Math.round((monthMins / (totalSlotsCap * 600 * activeDaysInMonth)) * 100)) : 0;
 
-  // 1) 各门店使用率累计（当日 + 当月）
   const storeBars = state.stores.map(s => {
     const sRooms = state.rooms.filter(r => r.storeId === s.id);
     const sCap = sRooms.reduce((a, r) => a + getRoomCapacity(r), 0);
-    const sDayBks = dayBks.filter(b => b.storeId === s.id);
-    const sMonthBks = monthBks.filter(b => b.storeId === s.id);
-    const sDayMins = sDayBks.reduce((a, b) => a + getDurMin(b), 0);
-    const sMonthMins = sMonthBks.reduce((a, b) => a + getDurMin(b), 0);
+    const sDayMins = dayBks.filter(b => b.storeId === s.id).reduce((a, b) => a + getDurMin(b), 0);
+    const sMonthMins = monthBks.filter(b => b.storeId === s.id).reduce((a, b) => a + getDurMin(b), 0);
     const sDayPct = sCap ? Math.min(100, Math.round((sDayMins / (sCap * 600)) * 100)) : 0;
     const sMonthPct = sCap ? Math.min(100, Math.round((sMonthMins / (sCap * 600 * activeDaysInMonth)) * 100)) : 0;
     return `
       <div class="bar-row">
         <div class="bar-head">
           <span><strong>${escapeHtml(s.name)}</strong>（${sRooms.length}室/${sCap}床位）</span>
-          <span style="font-size:11px;color:var(--text-sub);">
-            当日 ${fmtHours(sDayMins)}h (${sDayPct}%) · <b>当月 ${fmtHours(sMonthMins)}h (${sMonthPct}%)</b>
-          </span>
+          <span style="font-size:11px;color:var(--text-sub);">当日 ${fmtHours(sDayMins)}h (${sDayPct}%) · <b>当月 ${fmtHours(sMonthMins)}h (${sMonthPct}%)</b></span>
         </div>
         <div class="bar-track"><div class="bar-fill" style="width:${sMonthPct}%;"></div></div>
       </div>
     `;
   }).join('');
 
-  // 2) 不同课程项目热度统计（看哪个项目最受欢迎）
   const scopeBks = state.statsScope === 'day' ? dayBks : monthBks;
   const courseMap = {};
-  (state.settings.courseTypes || NEW_DEFAULT_COURSES).forEach(ct => {
-    courseMap[ct] = { count: 0, mins: 0 };
-  });
+  (state.settings.courseTypes || NEW_DEFAULT_COURSES).forEach(ct => { courseMap[ct] = { count: 0, mins: 0 }; });
   scopeBks.forEach(b => {
     const ct = b.courseType || '私教课';
     if (!courseMap[ct]) courseMap[ct] = { count: 0, mins: 0 };
@@ -1341,11 +1453,8 @@ function renderStatsView() {
     `;
   }).join('');
 
-  // 3) 老师当天课时累计 + 当月课时累计
   const teacherStats = {};
-  state.teachers.forEach(t => {
-    teacherStats[t.name] = { dayCount: 0, dayMins: 0, monthCount: 0, monthMins: 0 };
-  });
+  state.teachers.forEach(t => { teacherStats[t.name] = { dayCount: 0, dayMins: 0, monthCount: 0, monthMins: 0 }; });
   dayBks.forEach(b => {
     if (!teacherStats[b.teacherName]) teacherStats[b.teacherName] = { dayCount: 0, dayMins: 0, monthCount: 0, monthMins: 0 };
     teacherStats[b.teacherName].dayCount += 1;
@@ -1356,7 +1465,6 @@ function renderStatsView() {
     teacherStats[b.teacherName].monthCount += 1;
     teacherStats[b.teacherName].monthMins += getDurMin(b);
   });
-
   const teacherRows = Object.entries(teacherStats)
     .filter(([_, s]) => s.monthCount > 0 || s.dayCount > 0)
     .sort((a, b) => b[1].monthMins - a[1].monthMins || b[1].dayMins - a[1].dayMins);
@@ -1371,8 +1479,8 @@ function renderStatsView() {
         </div>
       </div>
       <div class="stats-grid">
-        <div class="stat-box"><div class="stat-num">${dayBks.length}节 / ${fmtHours(dayMins)}h</div><div class="stat-label">当日预约 (${dayUtil}%)</div></div>
-        <div class="stat-box"><div class="stat-num">${monthBks.length}节 / ${fmtHours(monthMins)}h</div><div class="stat-label">${monthStr.slice(5)}月累计</div></div>
+        <div class="stat-box"><div class="stat-num">${dayBks.length}节/${fmtHours(dayMins)}h</div><div class="stat-label">当日预约 (${dayUtil}%)</div></div>
+        <div class="stat-box"><div class="stat-num">${monthBks.length}节/${fmtHours(monthMins)}h</div><div class="stat-label">${monthStr.slice(5)}月累计</div></div>
         <div class="stat-box"><div class="stat-num">${monthUtil}%</div><div class="stat-label">当月综合利用率</div></div>
       </div>
       ${storeBars}
@@ -1397,13 +1505,7 @@ function renderStatsView() {
       </div>
       ${teacherRows.length ? `
         <table class="stat-table">
-          <thead>
-            <tr>
-              <th>老师</th>
-              <th>当天累计</th>
-              <th>当月累计</th>
-            </tr>
-          </thead>
+          <thead><tr><th>老师</th><th>当天累计</th><th>当月累计</th></tr></thead>
           <tbody>
             ${teacherRows.map(([name, s]) => `
               <tr>
@@ -1429,15 +1531,80 @@ function renderSettingsView() {
         <div style="font-size:36px;margin-bottom:8px;">🛡️</div>
         <div style="font-size:16px;font-weight:700;margin-bottom:6px;">超级管理员专属后台</div>
         <p style="font-size:13px;color:var(--text-sub);margin:0 0 16px;">
-          门店/教室/双床容量管理、老师名单与密码、课程选项及云端同步仅限超级管理员操作。
+          操作日志查询、锁房管理、门店/教室/老师名单及放号时间规则仅限超级管理员操作。
         </p>
         <button class="btn btn-admin" style="width:100%;" onclick="switchToSuperAdmin()">输入超管密码进入后台</button>
       </div>
     `;
   }
 
+  const todayStr = formatDate(new Date());
+  const activeLocks = state.roomLocks
+    .filter(l => l.date >= todayStr)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin);
+
+  const filteredLogs = state.logs.filter(l => state.logFilter === 'ALL' || l.action === state.logFilter);
+  const logBadgeClass = act => {
+    if (act === '新增预约') return 'badge-green';
+    if (act === '修改预约') return 'badge-amber';
+    if (act === '取消预约') return 'badge-danger';
+    if (act === '教室锁房') return 'badge-admin';
+    return 'badge-gray';
+  };
+
   return `
     <div class="card" style="border-color:#C8D7EA;">
+      <div class="card-title">
+        <span>🔒 教室锁定管理（维修 / 培训 / 拍摄）</span>
+        <button class="btn btn-admin btn-sm" onclick="openLockRoomModal()">+ 新增锁房</button>
+      </div>
+      ${activeLocks.length ? activeLocks.map(l => {
+        const s = state.stores.find(x => x.id === l.storeId);
+        const r = state.rooms.find(x => x.id === l.roomId);
+        return `
+          <div class="booking-list-item">
+            <div style="min-width:0;">
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
+                <span class="badge badge-admin">${escapeHtml(l.reason)}</span>
+                <span class="badge badge-gray">${l.date} ${minToTime(l.startMin)}-${minToTime(l.endMin)}</span>
+              </div>
+              <div style="font-size:12px;font-weight:600;">${escapeHtml(s?.name || '')} · ${escapeHtml(r?.name || '')}${l.note ? '（' + escapeHtml(l.note) + '）' : ''}</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeRoomLock('${l.id}')">解锁</button>
+          </div>
+        `;
+      }).join('') : '<div class="empty-state" style="padding:12px 0;">当前没有生效中的锁房，点击右上角可锁定维修/培训/拍摄教室</div>'}
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📜 系统操作日志（最近 ${filteredLogs.length} 条）</span>
+        <div style="display:flex;gap:5px;">
+          ${state.cloud.enabled ? `<button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="fetchCloudLogs(false)">🔄 刷新</button>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+        ${['ALL','新增预约','修改预约','取消预约','教室锁房','系统配置'].map(f => `
+          <button class="chip-toggle ${state.logFilter === f ? 'active' : ''}" style="padding:3px 8px;font-size:11px;" onclick="setLogFilter('${f}')">${f === 'ALL' ? '全部' : f}</button>
+        `).join('')}
+      </div>
+      <div class="log-list">
+        ${filteredLogs.length ? filteredLogs.slice(0, 80).map(l => `
+          <div class="log-item">
+            <div class="log-head">
+              <div>
+                <span class="badge ${logBadgeClass(l.action)}" style="font-size:10px;">${escapeHtml(l.action)}</span>
+                <strong style="margin-left:4px;">${escapeHtml(l.operator)}</strong>
+              </div>
+              <span class="log-time">${formatDateTimeShort(l.created_at)}</span>
+            </div>
+            <div class="log-detail">${escapeHtml(l.detail)}</div>
+          </div>
+        `).join('') : '<div class="empty-state" style="padding:18px 0;">暂无操作日志记录</div>'}
+      </div>
+    </div>
+
+    <div class="card">
       <div class="card-title">
         <span>🧘‍♀️ 私教老师管理（已录 ${state.teachers.length} 人）</span>
         <div style="display:flex;gap:6px;">
@@ -1453,8 +1620,7 @@ function renderSettingsView() {
             </span>
           `).join('')}
         </div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">提示：括号内为登录密码，点击老师可改名、改密码或移除</div>
-      ` : '<div class="empty-state" style="padding:16px 0;">暂未录入老师，点击右上角「批量录入」可一次粘贴全部老师姓名及密码</div>'}
+      ` : '<div class="empty-state" style="padding:14px 0;">暂未录入老师，请点击「批量录入」</div>'}
     </div>
 
     <div class="card">
@@ -1463,7 +1629,7 @@ function renderSettingsView() {
         <button class="btn btn-primary btn-sm" onclick="addStore()">+ 新增门店</button>
       </div>
       <div style="font-size:11px;color:var(--text-sub);margin-bottom:8px;">
-        提示：点击任意教室标签可修改<b>教室名称、器械标签、以及同时可约组数（例如 2 个核心床请填 2）</b>。
+        点击教室标签可修改名称、器械及<b>同时可约组数</b>（2个核心床请填 2，同一位老师也可占 2 次）。
       </div>
       ${state.stores.map(s => {
         const sRooms = state.rooms.filter(r => r.storeId === s.id);
@@ -1490,14 +1656,18 @@ function renderSettingsView() {
     </div>
 
     <div class="card">
-      <div class="card-title"><span>🔧 课程选项与系统配置</span></div>
+      <div class="card-title"><span>🔧 放号规则、课程选项与系统配置</span></div>
       <div class="form-group">
-        <label class="form-label">课程类型选项（用逗号隔开，自由增减，自动分配不同颜色）</label>
+        <label class="form-label">每日次日放号时间（默认 13:00，此时间前普通老师不可约次日房间；留空关闭限制）</label>
+        <input type="time" class="form-control" id="cfgUnlockTime" value="${escapeHtml(state.settings.nextDayUnlockTime || '')}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">课程类型选项（逗号隔开，自由增减，自动分配专属颜色）</label>
         <input class="form-control" id="cfgCourseTypes" value="${escapeHtml(state.settings.courseTypes.join('，'))}" />
       </div>
       <div class="form-group">
-        <label class="form-label">全员顶部公告（留空隐藏，所有老师打开首页可见）</label>
-        <input class="form-control" id="cfgNotice" value="${escapeHtml(state.settings.notice)}" placeholder="例如：本周六中海国际店2号教室维护" />
+        <label class="form-label">全员顶部公告（留空隐藏）</label>
+        <input class="form-control" id="cfgNotice" value="${escapeHtml(state.settings.notice)}" placeholder="例如：每日13:00开放次日约房" />
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -1510,37 +1680,18 @@ function renderSettingsView() {
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">超级管理员密码（仅保存在本机，不同步云端）</label>
-        <input type="password" class="form-control" id="cfgAdminPin" value="${escapeHtml(state.settings.adminPin)}" />
+        <label class="form-label">超级管理员密码</label>
+        <input type="text" class="form-control" id="cfgAdminPin" value="${escapeHtml(state.settings.adminPin)}" />
       </div>
       <button class="btn btn-admin" style="width:100%;" onclick="saveSystemSettings()">保存配置并同步云端</button>
     </div>
 
     <div class="card">
-      <div class="card-title">
-        <span>☁️ 多人实时云端同步（Supabase）</span>
-        <span class="badge ${state.cloud.enabled ? 'badge-green' : 'badge-gray'}">${state.cloud.enabled ? '已连接' : '未启用'}</span>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Supabase Project URL</label>
-        <input class="form-control" id="cloudUrlInput" value="${escapeHtml(state.cloud.url)}" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Supabase Anon Public Key</label>
-        <input class="form-control" id="cloudKeyInput" value="${escapeHtml(state.cloud.anonKey)}" />
-      </div>
+      <div class="card-title"><span>💾 云端同步与数据导出</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" onclick="saveAndTestCloud()">保存并启用云同步</button>
-        ${state.cloud.enabled ? `<button class="btn btn-ghost btn-sm" onclick="pushConfigManually()">推送最新配置到云端</button>` : ''}
-        ${state.cloud.enabled ? `<button class="btn btn-danger btn-sm" onclick="disableCloud()">切回本地模式</button>` : ''}
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>💾 报表导出与数据备份</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-ghost" onclick="exportCSVReport()">导出 Excel (CSV) 排课表</button>
-        <button class="btn-ghost" onclick="exportBackup()">导出 JSON 全量备份</button>
+        <button class="btn btn-primary btn-sm" onclick="pushConfigManually()">推送最新配置到云端</button>
+        <button class="btn-ghost" onclick="exportCSVReport()">导出 Excel 排课表</button>
+        <button class="btn-ghost" onclick="exportBackup()">导出 JSON 备份</button>
         <button class="btn-ghost" onclick="document.getElementById('importFile').click()">导入备份</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
       </div>
@@ -1548,28 +1699,26 @@ function renderSettingsView() {
   `;
 }
 
+function setLogFilter(f) { state.logFilter = f; render(); }
+
 // ============================================================
-// 6. 预约弹窗逻辑（自由时间 + 自由课时 + 双床并发提示）
+// 6. 预约 & 修改时间核心逻辑
 // ============================================================
 function selectStore(storeId) { state.selectedStoreId = storeId; render(); }
-function selectDate(dateStr) {
-  state.selectedDate = dateStr;
-  state.selectedMonth = dateStr.slice(0, 7);
-  render();
-}
+function selectDate(dateStr) { state.selectedDate = dateStr; state.selectedMonth = dateStr.slice(0, 7); render(); }
 function toggleOnlyMine() { state.onlyMine = !state.onlyMine; render(); }
 
 function openBookingModal(roomId = null, startMin = null) {
-  if (state.currentUserId === 'GUEST') {
-    showToast('请先输入姓名和密码登录再预约教室');
-    openIdentityModal();
-    return;
-  }
+  if (state.currentUserId === 'GUEST') { showToast('请先输入姓名和密码登录再预约'); openIdentityModal(); return; }
   if (!state.teachers.length) {
     showToast('请先在「超管后台」录入私教老师名单');
     if (isSuperAdmin()) { switchTab('settings'); openBatchTeacherModal(); }
     return;
   }
+
+  state.editingBookingId = null;
+  document.getElementById('bkModalTitle').textContent = '预约私教教室';
+  document.getElementById('bkSubmitBtn').textContent = '确认预约';
 
   const storeSel = document.getElementById('bkStore');
   storeSel.innerHTML = state.stores.map(s => `<option value="${s.id}">${escapeHtml(s.fullName || s.name)}</option>`).join('');
@@ -1587,12 +1736,8 @@ function openBookingModal(roomId = null, startMin = null) {
 
   const teacherSel = document.getElementById('bkTeacher');
   teacherSel.innerHTML = state.teachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}老师</option>`).join('');
-  if (!isSuperAdmin()) {
-    teacherSel.value = state.currentUserId;
-    teacherSel.disabled = true;
-  } else {
-    teacherSel.disabled = false;
-  }
+  if (!isSuperAdmin()) { teacherSel.value = state.currentUserId; teacherSel.disabled = true; }
+  else teacherSel.disabled = false;
 
   const courseSel = document.getElementById('bkCourseType');
   courseSel.innerHTML = (state.settings.courseTypes || NEW_DEFAULT_COURSES)
@@ -1600,6 +1745,44 @@ function openBookingModal(roomId = null, startMin = null) {
 
   document.getElementById('bkStudent').value = '';
   document.getElementById('bkNotes').value = '';
+  validateBookingForm();
+  document.getElementById('bookingModal').classList.add('show');
+}
+
+function openEditBookingModal(bookingId) {
+  const b = state.bookings.find(x => x.id === bookingId);
+  if (!b) return;
+  if (!isSuperAdmin() && state.currentUserId !== b.teacherId) return showToast('您只能修改自己的预约');
+
+  closeModal('detailModal');
+  state.editingBookingId = b.id;
+  document.getElementById('bkModalTitle').textContent = '✏️ 修改预约时间 / 教室';
+  document.getElementById('bkSubmitBtn').textContent = '保存修改';
+
+  const storeSel = document.getElementById('bkStore');
+  storeSel.innerHTML = state.stores.map(s => `<option value="${s.id}">${escapeHtml(s.fullName || s.name)}</option>`).join('');
+  storeSel.value = b.storeId;
+  onBkStoreChange(b.roomId);
+
+  document.getElementById('bkDate').value = b.date;
+  const sm = getStartMin(b), dm = getDurMin(b);
+  document.getElementById('bkStartTime').value = minToTime(sm);
+  document.getElementById('bkEndTime').value = minToTime(sm + dm);
+  updateDurationPillsUI(dm);
+
+  const teacherSel = document.getElementById('bkTeacher');
+  teacherSel.innerHTML = state.teachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}老师</option>`).join('');
+  teacherSel.value = b.teacherId;
+  teacherSel.disabled = !isSuperAdmin();
+
+  const courseSel = document.getElementById('bkCourseType');
+  const courses = [...(state.settings.courseTypes || NEW_DEFAULT_COURSES)];
+  if (b.courseType && !courses.includes(b.courseType)) courses.push(b.courseType);
+  courseSel.innerHTML = courses.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  courseSel.value = b.courseType;
+
+  document.getElementById('bkStudent').value = b.studentName || '';
+  document.getElementById('bkNotes').value = b.notes || '';
   validateBookingForm();
   document.getElementById('bookingModal').classList.add('show');
 }
@@ -1620,8 +1803,7 @@ function applyQuickDuration(mins) {
   state.lastQuickMins = mins;
   const sMin = timeToMin(document.getElementById('bkStartTime').value);
   if (sMin !== null) {
-    const maxEnd = state.settings.closeHour * 60;
-    const eMin = Math.min(maxEnd, sMin + mins);
+    const eMin = Math.min(state.settings.closeHour * 60, sMin + mins);
     document.getElementById('bkEndTime').value = minToTime(eMin);
     updateDurationPillsUI(eMin - sMin);
   }
@@ -1631,8 +1813,7 @@ function applyQuickDuration(mins) {
 function onStartTimeManualChange() {
   const sMin = timeToMin(document.getElementById('bkStartTime').value);
   if (sMin !== null) {
-    const maxEnd = state.settings.closeHour * 60;
-    const eMin = Math.min(maxEnd, sMin + (state.lastQuickMins || 60));
+    const eMin = Math.min(state.settings.closeHour * 60, sMin + (state.lastQuickMins || 60));
     document.getElementById('bkEndTime').value = minToTime(eMin);
     updateDurationPillsUI(eMin - sMin);
   }
@@ -1642,15 +1823,12 @@ function onStartTimeManualChange() {
 function onEndTimeManualChange() {
   const sMin = timeToMin(document.getElementById('bkStartTime').value);
   const eMin = timeToMin(document.getElementById('bkEndTime').value);
-  if (sMin !== null && eMin !== null && eMin > sMin) {
-    updateDurationPillsUI(eMin - sMin);
-  }
+  if (sMin !== null && eMin !== null && eMin > sMin) updateDurationPillsUI(eMin - sMin);
   validateBookingForm();
 }
 
 function updateDurationPillsUI(diffMins) {
-  const preview = document.getElementById('bkDurationPreview');
-  preview.textContent = diffMins > 0 ? `${diffMins} 分钟（${fmtHours(diffMins)} 小时）` : '请选择有效时段';
+  document.getElementById('bkDurationPreview').textContent = diffMins > 0 ? `${diffMins} 分钟（${fmtHours(diffMins)} 小时）` : '请选择有效时段';
   document.querySelectorAll('#durationPills .dur-pill').forEach(p => {
     p.classList.toggle('active', Number(p.dataset.mins) === diffMins);
   });
@@ -1662,17 +1840,22 @@ function validateBookingForm() {
   const date = document.getElementById('bkDate').value;
   const startMin = timeToMin(document.getElementById('bkStartTime').value);
   const endMin = timeToMin(document.getElementById('bkEndTime').value);
+  const studentName = document.getElementById('bkStudent').value.trim();
   const alertEl = document.getElementById('bookingConflictAlert');
   const submitBtn = document.getElementById('bkSubmitBtn');
   if (!roomId || !date || !teacherId || startMin === null || endMin === null) return;
 
   updateDurationPillsUI(endMin - startMin);
-  const res = checkConflicts({ roomId, teacherId, date, startMin, endMin });
+  const res = checkConflicts({ roomId, teacherId, date, startMin, endMin, ignoreId: state.editingBookingId });
 
   if (res && res.type !== 'ok_shared') {
     alertEl.className = 'alert-box error';
-    alertEl.textContent = '⚠️ ' + res.message;
+    alertEl.textContent = res.message;
     submitBtn.disabled = true;
+  } else if (!studentName) {
+    alertEl.className = 'alert-box ok';
+    alertEl.textContent = `✅ 时段可约：${date} ${minToTime(startMin)}-${minToTime(endMin)}（请填写下方「会员姓名」后提交）`;
+    submitBtn.disabled = false;
   } else if (res && res.type === 'ok_shared') {
     alertEl.className = 'alert-box ok';
     alertEl.textContent = `✅ 可约！该教室最多容纳 ${res.cap} 组，当前已有 ${res.existingCount} 组，还可再约 ${res.remaining} 组`;
@@ -1687,6 +1870,7 @@ function validateBookingForm() {
 async function submitBooking() {
   const storeId = document.getElementById('bkStore').value;
   const roomId = document.getElementById('bkRoom').value;
+  const store = state.stores.find(s => s.id === storeId);
   const room = state.rooms.find(r => r.id === roomId);
   const cap = getRoomCapacity(room);
   const teacherId = document.getElementById('bkTeacher').value;
@@ -1698,11 +1882,19 @@ async function submitBooking() {
   const studentName = document.getElementById('bkStudent').value.trim();
   const notes = document.getElementById('bkNotes').value.trim();
 
-  const check = checkConflicts({ roomId, teacherId, date, startMin, endMin });
+  if (!studentName) {
+    document.getElementById('bkStudent').focus();
+    return showToast('请填写会员姓名（必填项）');
+  }
+
+  const isEdit = !!state.editingBookingId;
+  const oldBk = isEdit ? state.bookings.find(x => x.id === state.editingBookingId) : null;
+  const check = checkConflicts({ roomId, teacherId, date, startMin, endMin, ignoreId: state.editingBookingId });
   if (check && check.type !== 'ok_shared') return showToast(check.message);
 
-  const newBk = {
-    id: uid('bk'), storeId, roomId, teacherId,
+  const bkObj = {
+    id: isEdit ? state.editingBookingId : uid('bk'),
+    storeId, roomId, teacherId,
     teacherName: teacher ? teacher.name : '未知',
     studentName, courseType, date,
     startSlot: startMin,
@@ -1712,44 +1904,57 @@ async function submitBooking() {
 
   if (state.cloud.enabled) {
     const btn = document.getElementById('bkSubmitBtn');
-    btn.disabled = true; btn.textContent = '正在锁定教室...';
+    btn.disabled = true; btn.textContent = isEdit ? '正在保存修改...' : '正在锁定教室...';
     try {
       const base = state.cloud.url.replace(/\/+$/, '');
-      const res = await fetch(`${base}/rest/v1/rpc/create_pilates_booking`, {
+      const rpcName = isEdit ? 'update_pilates_booking' : 'create_pilates_booking';
+      const res = await fetch(`${base}/rest/v1/rpc/${rpcName}`, {
         method: 'POST', headers: cloudHeaders(),
         body: JSON.stringify({
-          p_id: newBk.id, p_store_id: newBk.storeId, p_room_id: newBk.roomId,
-          p_teacher_id: newBk.teacherId, p_teacher_name: newBk.teacherName,
-          p_student_name: newBk.studentName, p_course_type: newBk.courseType,
-          p_booking_date: newBk.date, p_start_slot: newBk.startSlot,
-          p_duration_slots: newBk.durationSlots, p_notes: newBk.notes,
+          p_id: bkObj.id, p_store_id: bkObj.storeId, p_room_id: bkObj.roomId,
+          p_teacher_id: bkObj.teacherId, p_teacher_name: bkObj.teacherName,
+          p_student_name: bkObj.studentName, p_course_type: bkObj.courseType,
+          p_booking_date: bkObj.date, p_start_slot: bkObj.startSlot,
+          p_duration_slots: bkObj.durationSlots, p_notes: bkObj.notes,
           p_capacity: cap
         })
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        const msg = data.message || (data.hint ? '请先在 Supabase 运行新版 supabase-setup.sql' : '预约失败或已被抢先约满');
-        showToast(msg);
+        showToast(data.message || '请先在 Supabase 运行最新 v2.4 的 supabase-setup.sql');
         await fetchCloudAll(true);
         validateBookingForm();
         return;
       }
+      if (isEdit && oldBk) {
+        const os = getStartMin(oldBk), od = getDurMin(oldBk);
+        await recordLog('修改预约', `${bkObj.teacherName}老师修改了会员「${bkObj.studentName}」的预约：原 ${oldBk.date} ${minToTime(os)}-${minToTime(os + od)} → 改为 ${bkObj.date} ${minToTime(startMin)}-${minToTime(endMin)}（${store?.name || ''}·${room?.name || ''}）`);
+      } else {
+        await recordLog('新增预约', `${bkObj.teacherName}老师预约 ${store?.name || ''}·${room?.name || ''}，${bkObj.date} ${minToTime(startMin)}-${minToTime(endMin)}，${bkObj.courseType}（会员：${bkObj.studentName}）`);
+      }
       await fetchCloudAll(true);
       closeModal('bookingModal');
-      showToast('🎉 云端锁房成功！');
-    } catch {
-      showToast('网络异常，预约未提交');
-    } finally {
-      btn.disabled = false; btn.textContent = '确认预约';
-    }
+      showToast(isEdit ? '✅ 预约时间已修改！' : '🎉 云端锁房成功！');
+    } catch { showToast('网络异常，操作未提交'); }
+    finally { btn.disabled = false; btn.textContent = isEdit ? '保存修改' : '确认预约'; }
   } else {
-    state.bookings.push(newBk);
+    if (isEdit) {
+      const idx = state.bookings.findIndex(x => x.id === bkObj.id);
+      if (idx >= 0) state.bookings[idx] = bkObj;
+      if (oldBk) {
+        const os = getStartMin(oldBk), od = getDurMin(oldBk);
+        recordLog('修改预约', `${bkObj.teacherName}老师修改了会员「${bkObj.studentName}」：原 ${oldBk.date} ${minToTime(os)}-${minToTime(os + od)} → ${bkObj.date} ${minToTime(startMin)}-${minToTime(endMin)}`);
+      }
+    } else {
+      state.bookings.push(bkObj);
+      recordLog('新增预约', `${bkObj.teacherName}老师预约 ${store?.name || ''}·${room?.name || ''}，${bkObj.date} ${minToTime(startMin)}-${minToTime(endMin)}，${bkObj.courseType}（会员：${bkObj.studentName}）`);
+    }
     saveBookingsLocal();
     state.selectedStoreId = storeId;
     state.selectedDate = date;
     closeModal('bookingModal');
     render();
-    showToast('🎉 预约成功！');
+    showToast(isEdit ? '✅ 预约时间已修改！' : '🎉 预约成功！');
   }
 }
 
@@ -1760,8 +1965,9 @@ function openDetailModal(bookingId) {
   const room = state.rooms.find(r => r.id === b.roomId);
   const s = getStartMin(b), dur = getDurMin(b);
   const st = getCourseStyle(b.courseType);
-  const canDelete = isSuperAdmin() || state.currentUserId === b.teacherId;
+  const canEdit = isSuperAdmin() || state.currentUserId === b.teacherId;
 
+  document.getElementById('detailModalTitle').textContent = '预约详情';
   document.getElementById('detailContent').innerHTML = `
     <div style="background:var(--surface-soft);border:1px solid var(--border);border-left:4px solid ${st.border};border-radius:12px;padding:12px;margin-bottom:14px;line-height:1.9;">
       <div><strong>门店教室：</strong>${escapeHtml(store?.fullName || store?.name || '')} · ${escapeHtml(room?.name || '')}</div>
@@ -1771,11 +1977,11 @@ function openDetailModal(bookingId) {
       <div><strong>会员姓名：</strong>${escapeHtml(b.studentName || '未填写')}</div>
       <div><strong>备　　注：</strong>${escapeHtml(b.notes || '无')}</div>
     </div>
-    <div style="display:flex;gap:8px;">
-      ${canDelete
-        ? `<button class="btn btn-danger" style="flex:1;" onclick="deleteBooking('${b.id}')">取消此预约</button>`
-        : `<div style="font-size:12px;color:var(--text-sub);flex:1;padding:8px 0;">仅本人或超级管理员可取消此预约</div>`
-      }
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${canEdit ? `
+        <button class="btn btn-primary" style="flex:1;" onclick="openEditBookingModal('${b.id}')">✏️ 修改时间</button>
+        <button class="btn btn-danger" style="flex:1;" onclick="deleteBooking('${b.id}')">取消预约</button>
+      ` : `<div style="font-size:12px;color:var(--text-sub);flex:1;padding:8px 0;">仅本人或超级管理员可修改或取消此预约</div>`}
       <button class="btn btn-ghost" onclick="closeModal('detailModal')">关闭</button>
     </div>
   `;
@@ -1786,7 +1992,11 @@ async function deleteBooking(bookingId) {
   const b = state.bookings.find(x => x.id === bookingId);
   if (!b) return;
   if (!isSuperAdmin() && state.currentUserId !== b.teacherId) return showToast('您只能取消自己的预约');
-  if (!confirm(`确定取消 ${b.date} ${minToTime(getStartMin(b))} ${b.teacherName}老师的预约吗？`)) return;
+  const s = getStartMin(b), dur = getDurMin(b);
+  if (!confirm(`确定取消 ${b.date} ${minToTime(s)} ${b.teacherName}老师（会员：${b.studentName || '无'}）的预约吗？`)) return;
+
+  const store = state.stores.find(x => x.id === b.storeId);
+  const room = state.rooms.find(x => x.id === b.roomId);
 
   if (state.cloud.enabled) {
     try {
@@ -1795,6 +2005,7 @@ async function deleteBooking(bookingId) {
         method: 'DELETE', headers: cloudHeaders()
       });
       if (!res.ok) throw new Error();
+      await recordLog('取消预约', `取消了 ${b.teacherName}老师在 ${store?.name || ''}·${room?.name || ''} 的预约（${b.date} ${minToTime(s)}-${minToTime(s + dur)}，会员：${b.studentName || '未填'}）`);
       await fetchCloudAll(true);
       closeModal('detailModal');
       showToast('已取消该预约并释放教室');
@@ -1802,10 +2013,91 @@ async function deleteBooking(bookingId) {
   } else {
     state.bookings = state.bookings.filter(x => x.id !== bookingId);
     saveBookingsLocal();
+    recordLog('取消预约', `取消了 ${b.teacherName}老师在 ${store?.name || ''}·${room?.name || ''} 的预约（${b.date} ${minToTime(s)}-${minToTime(s + dur)}）`);
     closeModal('detailModal');
     render();
     showToast('已取消该预约并释放教室');
   }
+}
+
+// ============================================================
+// 7. 超管锁房功能（维修 / 培训 / 拍摄）
+// ============================================================
+function openLockRoomModal() {
+  if (!isSuperAdmin()) return showToast('仅超级管理员可锁定教室');
+  const storeSel = document.getElementById('lkStore');
+  storeSel.innerHTML = state.stores.map(s => `<option value="${s.id}">${escapeHtml(s.fullName || s.name)}</option>`).join('');
+  storeSel.value = state.selectedStoreId;
+  onLkStoreChange();
+  document.getElementById('lkDate').value = state.selectedDate;
+  document.getElementById('lkStartTime').value = minToTime(state.settings.openHour * 60);
+  document.getElementById('lkEndTime').value = minToTime(state.settings.closeHour * 60);
+  document.getElementById('lkNote').value = '';
+  document.getElementById('lockRoomModal').classList.add('show');
+}
+
+function onLkStoreChange() {
+  const sid = document.getElementById('lkStore').value;
+  const rooms = state.rooms.filter(r => r.storeId === sid);
+  document.getElementById('lkRoom').innerHTML = rooms.map(r => `<option value="${r.id}">${escapeHtml(r.name)} (${escapeHtml(r.tag)})</option>`).join('');
+}
+
+async function submitRoomLock() {
+  const storeId = document.getElementById('lkStore').value;
+  const roomId = document.getElementById('lkRoom').value;
+  const date = document.getElementById('lkDate').value;
+  const startMin = timeToMin(document.getElementById('lkStartTime').value);
+  const endMin = timeToMin(document.getElementById('lkEndTime').value);
+  const reason = document.getElementById('lkReason').value;
+  const note = document.getElementById('lkNote').value.trim();
+
+  if (!roomId || !date || startMin === null || endMin === null || endMin <= startMin) {
+    return showToast('请选择有效的锁定日期和时间段');
+  }
+  const s = state.stores.find(x => x.id === storeId);
+  const r = state.rooms.find(x => x.id === roomId);
+  state.roomLocks.push({ id: uid('lk'), storeId, roomId, date, startMin, endMin, reason, note });
+  closeModal('lockRoomModal');
+  syncAfterAdminChange();
+  await recordLog('教室锁房', `锁定了 ${s?.name || ''}·${r?.name || ''}（${date} ${minToTime(startMin)}-${minToTime(endMin)}，原因：${reason}${note ? ' - ' + note : ''}）`);
+  showToast(`🔒 已锁定 ${r?.name || ''}（${reason}）`);
+}
+
+function openLockDetailModal(lockId) {
+  const l = state.roomLocks.find(x => x.id === lockId);
+  if (!l) return;
+  const s = state.stores.find(x => x.id === l.storeId);
+  const r = state.rooms.find(x => x.id === l.roomId);
+  document.getElementById('detailModalTitle').textContent = '🔒 教室锁定详情';
+  document.getElementById('detailContent').innerHTML = `
+    <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;line-height:1.9;">
+      <div><strong>锁定教室：</strong>${escapeHtml(s?.fullName || s?.name || '')} · ${escapeHtml(r?.name || '')}</div>
+      <div><strong>锁定时段：</strong>${l.date} &nbsp; ${minToTime(l.startMin)} - ${minToTime(l.endMin)}</div>
+      <div><strong>锁定原因：</strong><span class="badge badge-admin">${escapeHtml(l.reason)}</span></div>
+      <div><strong>补充说明：</strong>${escapeHtml(l.note || '无')}</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      ${isSuperAdmin()
+        ? `<button class="btn btn-danger" style="flex:1;" onclick="removeRoomLock('${l.id}')">解除锁定</button>`
+        : `<div style="font-size:12px;color:var(--text-sub);flex:1;padding:8px 0;">仅超级管理员可解除锁定</div>`
+      }
+      <button class="btn btn-ghost" onclick="closeModal('detailModal')">关闭</button>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('show');
+}
+
+async function removeRoomLock(lockId) {
+  const l = state.roomLocks.find(x => x.id === lockId);
+  if (!l) return;
+  if (!confirm(`确定解除 ${l.date} ${minToTime(l.startMin)}-${minToTime(l.endMin)} 的锁房吗？`)) return;
+  const s = state.stores.find(x => x.id === l.storeId);
+  const r = state.rooms.find(x => x.id === l.roomId);
+  state.roomLocks = state.roomLocks.filter(x => x.id !== lockId);
+  closeModal('detailModal');
+  syncAfterAdminChange();
+  await recordLog('教室锁房', `解除了 ${s?.name || ''}·${r?.name || ''} 的锁房（原时段：${l.date} ${minToTime(l.startMin)}-${minToTime(l.endMin)}，原因：${l.reason}）`);
+  showToast('已解除锁定，教室恢复可约');
 }
 
 function copyWeChatSummary() {
@@ -1814,14 +2106,14 @@ function copyWeChatSummary() {
   const lines = [`📅 【${store?.fullName || store?.name || ''}】${state.selectedDate} 教室预约播报`];
   rooms.forEach(r => {
     const cap = getRoomCapacity(r);
-    const bks = state.bookings
-      .filter(b => b.roomId === r.id && b.date === state.selectedDate)
-      .sort((a, b) => getStartMin(a) - getStartMin(b));
+    const bks = state.bookings.filter(b => b.roomId === r.id && b.date === state.selectedDate).sort((a, b) => getStartMin(a) - getStartMin(b));
+    const lks = state.roomLocks.filter(l => l.roomId === r.id && l.date === state.selectedDate);
     lines.push(`\n▸ ${r.name}（${r.tag}${cap > 1 ? ` · 可约${cap}组` : ''}）`);
-    if (!bks.length) lines.push('  全天空闲');
+    lks.forEach(l => lines.push(`  🔒 ${minToTime(l.startMin)}-${minToTime(l.endMin)} 已锁房（${l.reason}）`));
+    if (!bks.length && !lks.length) lines.push('  全天空闲');
     else bks.forEach(b => {
       const s = getStartMin(b), dur = getDurMin(b);
-      lines.push(`  ${minToTime(s)}-${minToTime(s + dur)} ${b.teacherName}老师 [${b.courseType}]${b.studentName ? ' (' + b.studentName + ')' : ''}`);
+      lines.push(`  ${minToTime(s)}-${minToTime(s + dur)} ${b.teacherName}老师 [${b.courseType}] (${b.studentName || ''})`);
     });
   });
   const text = lines.join('\n');
@@ -1830,7 +2122,7 @@ function copyWeChatSummary() {
 }
 
 // ============================================================
-// 7. 身份登录与超级管理员管理
+// 8. 身份登录 & 后台基础管理
 // ============================================================
 function openIdentityModal() {
   document.getElementById('teacherSearchInput').value = '';
@@ -1839,17 +2131,11 @@ function openIdentityModal() {
   const label = document.getElementById('loginStatusLabel');
   const changePinBtn = document.getElementById('changeMyPinBtn');
   if (isSuperAdmin()) {
-    banner.style.display = 'flex';
-    label.textContent = '当前已登录：🛡️ 超级管理员';
-    changePinBtn.style.display = 'none';
+    banner.style.display = 'flex'; label.textContent = '当前已登录：🛡️ 超级管理员'; changePinBtn.style.display = 'none';
   } else if (state.currentUserId !== 'GUEST') {
     const t = state.teachers.find(x => x.id === state.currentUserId);
-    banner.style.display = 'flex';
-    label.textContent = '当前已登录：' + (t ? t.name + '老师' : '');
-    changePinBtn.style.display = 'inline-flex';
-  } else {
-    banner.style.display = 'none';
-  }
+    banner.style.display = 'flex'; label.textContent = '当前已登录：' + (t ? t.name + '老师' : ''); changePinBtn.style.display = 'inline-flex';
+  } else banner.style.display = 'none';
   renderIdentityList();
   document.getElementById('identityModal').classList.add('show');
 }
@@ -1858,18 +2144,10 @@ function renderIdentityList() {
   const kw = document.getElementById('teacherSearchInput').value.trim();
   const list = state.teachers.filter(t => !kw || t.name.includes(kw));
   const sel = document.getElementById('loginTeacherSelect');
-  if (!state.teachers.length) {
-    sel.innerHTML = '<option value="">暂未录入老师，请先用超级管理员登录录入</option>';
-    return;
-  }
-  if (!list.length) {
-    sel.innerHTML = '<option value="">未找到匹配的老师姓名</option>';
-    return;
-  }
+  if (!state.teachers.length) { sel.innerHTML = '<option value="">暂未录入老师，请先用超级管理员登录</option>'; return; }
+  if (!list.length) { sel.innerHTML = '<option value="">未找到匹配的老师姓名</option>'; return; }
   sel.innerHTML = list.map(t => `<option value="${t.id}">${escapeHtml(t.name)}老师</option>`).join('');
-  if (state.currentUserId !== 'GUEST' && state.currentUserId !== 'SUPER_ADMIN' && list.some(t => t.id === state.currentUserId)) {
-    sel.value = state.currentUserId;
-  }
+  if (state.currentUserId !== 'GUEST' && state.currentUserId !== 'SUPER_ADMIN' && list.some(t => t.id === state.currentUserId)) sel.value = state.currentUserId;
 }
 
 function submitTeacherLogin() {
@@ -1880,7 +2158,6 @@ function submitTeacherLogin() {
   if (!teacher) return showToast('未找到该老师');
   if (!inputPin) return showToast('请输入您的个人登录密码');
   if (inputPin !== String(teacher.pin || '1234')) return showToast('密码错误，请联系店长核对或重置');
-
   state.currentUserId = teacher.id;
   localStorage.setItem(LS_KEYS.identity, teacher.id);
   closeModal('identityModal');
@@ -1934,17 +2211,13 @@ function syncAfterAdminChange() {
   render();
 }
 
-function openBatchTeacherModal() {
-  document.getElementById('batchTeacherTextarea').value = '';
-  document.getElementById('batchTeacherModal').classList.add('show');
-}
+function openBatchTeacherModal() { document.getElementById('batchTeacherTextarea').value = ''; document.getElementById('batchTeacherModal').classList.add('show'); }
 
 function confirmBatchTeachers() {
   const raw = document.getElementById('batchTeacherTextarea').value;
   const defaultPin = (document.getElementById('batchDefaultPin').value || '1234').trim() || '1234';
   const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
   if (!lines.length) return showToast('请输入至少一位老师姓名');
-
   const existing = new Set(state.teachers.map(t => t.name));
   let added = 0;
   lines.forEach(line => {
@@ -1960,7 +2233,8 @@ function confirmBatchTeachers() {
   });
   closeModal('batchTeacherModal');
   syncAfterAdminChange();
-  showToast(`成功导入 ${added} 位老师（当前共 ${state.teachers.length} 位）`);
+  recordLog('系统配置', `批量导入了 ${added} 位私教老师（当前共 ${state.teachers.length} 位）`);
+  showToast(`成功导入 ${added} 位老师`);
 }
 
 function addTeacher() {
@@ -1971,6 +2245,7 @@ function addTeacher() {
   if (pin === null) return;
   state.teachers.push({ id: uid('t'), name: name.trim(), pin: (pin.trim() || '1234') });
   syncAfterAdminChange();
+  recordLog('系统配置', `新增老师：${name.trim()}`);
   showToast('已添加老师');
 }
 
@@ -1982,24 +2257,24 @@ function editOrRemoveTeacher(teacherId) {
   if (!next.trim()) {
     if (confirm(`确定移除「${t.name}老师」吗？`)) {
       state.teachers = state.teachers.filter(x => x.id !== teacherId);
-      syncAfterAdminChange(); showToast('已移除');
+      syncAfterAdminChange(); recordLog('系统配置', `移除老师：${t.name}`); showToast('已移除');
     }
     return;
   }
   const nextPin = prompt(`设置/重置「${next.trim()}老师」的登录密码：`, t.pin || '1234');
   if (nextPin === null) return;
   t.name = next.trim(); t.pin = nextPin.trim() || '1234';
-  syncAfterAdminChange(); showToast('已更新');
+  syncAfterAdminChange(); recordLog('系统配置', `更新了「${t.name}老师」的信息/密码`); showToast('已更新');
 }
 
 function addStore() {
-  const fullName = prompt('请输入新门店全称（例如：慧普拉提万象城店）：');
+  const fullName = prompt('请输入新门店全称：');
   if (!fullName || !fullName.trim()) return;
   const shortName = prompt('请输入顶部标签简称：', fullName.replace(/^慧普拉提/, '').trim() || fullName.trim());
   const sid = uid('s');
   state.stores.push({ id: sid, name: (shortName || fullName).trim(), fullName: fullName.trim() });
   state.rooms.push({ id: uid('r'), storeId: sid, name: '1号教室', tag: '核心床', capacity: 1 });
-  syncAfterAdminChange(); showToast('已新增门店');
+  syncAfterAdminChange(); recordLog('系统配置', `新增门店：${fullName.trim()}`); showToast('已新增门店');
 }
 
 function editStore(storeId) {
@@ -2012,7 +2287,7 @@ function editStore(storeId) {
       state.stores = state.stores.filter(x => x.id !== storeId);
       state.rooms = state.rooms.filter(r => r.storeId !== storeId);
       if (state.selectedStoreId === storeId) state.selectedStoreId = state.stores[0].id;
-      syncAfterAdminChange(); showToast('门店已删除');
+      syncAfterAdminChange(); recordLog('系统配置', `删除门店：${s.fullName || s.name}`); showToast('门店已删除');
     }
     return;
   }
@@ -2025,11 +2300,11 @@ function editStore(storeId) {
 function addRoom(storeId) {
   const name = prompt('请输入新教室名称（例如：5号双核心床室）：');
   if (!name || !name.trim()) return;
-  const tag = prompt('请输入器械标签（例如：双核心床 / 凯迪拉克）：', '核心床') || '私教';
-  const capStr = prompt('该教室同时可约几组客户上课？（1个核心床填 1，2个核心床填 2）：', '1');
+  const tag = prompt('请输入器械标签：', '核心床') || '私教';
+  const capStr = prompt('同时可约几组客户上课？（2个核心床填 2）：', '1');
   const capacity = Math.max(1, Math.min(10, parseInt(capStr, 10) || 1));
   state.rooms.push({ id: uid('r'), storeId, name: name.trim(), tag: tag.trim(), capacity });
-  syncAfterAdminChange(); showToast(`已添加教室（可同时约 ${capacity} 组）`);
+  syncAfterAdminChange(); recordLog('系统配置', `新增教室：${name.trim()}（可约${capacity}组）`); showToast(`已添加教室（可约 ${capacity} 组）`);
 }
 
 function editRoom(roomId) {
@@ -2039,27 +2314,29 @@ function editRoom(roomId) {
   if (!name.trim()) {
     if (confirm(`确定删除教室「${r.name}」吗？`)) {
       state.rooms = state.rooms.filter(x => x.id !== roomId);
-      syncAfterAdminChange(); showToast('教室已删除');
+      syncAfterAdminChange(); recordLog('系统配置', `删除教室：${r.name}`); showToast('教室已删除');
     }
     return;
   }
   const tag = prompt('修改器械标签：', r.tag || '核心床');
   if (tag === null) return;
-  const capStr = prompt('该教室同时可约几组客户上课？（例如 2 个核心床填 2）：', String(getRoomCapacity(r)));
+  const capStr = prompt('同时可约几组客户上课？（例如 2 个核心床填 2）：', String(getRoomCapacity(r)));
   if (capStr === null) return;
   r.name = name.trim();
   if (tag.trim()) r.tag = tag.trim();
   r.capacity = Math.max(1, Math.min(10, parseInt(capStr, 10) || 1));
-  syncAfterAdminChange(); showToast(`教室已更新（同时可约 ${r.capacity} 组）`);
+  syncAfterAdminChange(); recordLog('系统配置', `修改教室：${r.name}（可约${r.capacity}组）`); showToast(`教室已更新（可约 ${r.capacity} 组）`);
 }
 
 function saveSystemSettings() {
+  const unlockTime = document.getElementById('cfgUnlockTime').value.trim();
   const courseTypes = document.getElementById('cfgCourseTypes').value.split(/[,，、]+/).map(s => s.trim()).filter(Boolean);
   const notice = document.getElementById('cfgNotice').value.trim();
   const openHour = Math.max(6, Math.min(12, Number(document.getElementById('cfgOpenHour').value) || 8));
   const closeHour = Math.max(18, Math.min(24, Number(document.getElementById('cfgCloseHour').value) || 22));
   const adminPin = document.getElementById('cfgAdminPin').value.trim() || '888888';
 
+  state.settings.nextDayUnlockTime = unlockTime;
   if (courseTypes.length) state.settings.courseTypes = courseTypes;
   state.settings.notice = notice;
   state.settings.openHour = openHour;
@@ -2067,29 +2344,13 @@ function saveSystemSettings() {
   state.settings.adminPin = adminPin;
 
   syncAfterAdminChange();
+  recordLog('系统配置', `更新系统参数（次日放号：${unlockTime || '不限'}，营业：${openHour}:00-${closeHour}:00）`);
   showToast('配置已保存并同步');
-}
-
-async function saveAndTestCloud() {
-  const url = document.getElementById('cloudUrlInput').value.trim();
-  const anonKey = document.getElementById('cloudKeyInput').value.trim();
-  if (!url || !anonKey) return showToast('请填写 URL 和 Anon Key');
-  state.cloud = { enabled: true, url, anonKey };
-  localStorage.setItem(LS_KEYS.cloud, JSON.stringify(state.cloud));
-  await fetchCloudAll(false);
-  startCloudPolling();
 }
 
 async function pushConfigManually() {
   try { await pushConfigToCloud(); showToast('已推送最新配置到云端'); }
   catch { showToast('推送失败，请检查网络'); }
-}
-
-function disableCloud() {
-  state.cloud.enabled = false;
-  localStorage.setItem(LS_KEYS.cloud, JSON.stringify(state.cloud));
-  if (state.syncTimer) clearInterval(state.syncTimer);
-  loadLocalData(); render(); showToast('已切回本地模式');
 }
 
 function exportCSVReport() {
@@ -2113,7 +2374,7 @@ function exportCSVReport() {
 }
 
 function exportBackup() {
-  const data = { stores: state.stores, rooms: state.rooms, teachers: state.teachers, settings: state.settings, bookings: state.bookings };
+  const data = { stores: state.stores, rooms: state.rooms, teachers: state.teachers, roomLocks: state.roomLocks, settings: state.settings, bookings: state.bookings, logs: state.logs };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -2132,9 +2393,11 @@ function importBackup(e) {
         state.stores = data.stores;
         state.rooms = data.rooms.map(r => ({ ...r, capacity: getRoomCapacity(r) }));
         state.teachers = data.teachers || [];
+        state.roomLocks = data.roomLocks || [];
         state.settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
         state.bookings = data.bookings || [];
-        saveConfigLocal(); saveBookingsLocal();
+        state.logs = data.logs || [];
+        saveConfigLocal(); saveBookingsLocal(); saveLogsLocal();
         render(); showToast('备份已恢复');
       } else showToast('备份格式不正确');
     } catch { showToast('解析失败'); }
