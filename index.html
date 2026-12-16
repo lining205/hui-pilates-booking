@@ -512,7 +512,7 @@
 <div class="modal-mask" id="identityModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.4</span></div>
+      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.4.1</span></div>
       <button class="close-btn" onclick="closeModal('identityModal')">✕</button>
     </div>
     <div id="loginStatusBanner" style="display:none;background:var(--primary-light);color:var(--primary-dark);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:12px;align-items:center;justify-content:space-between;gap:8px;">
@@ -950,12 +950,21 @@ function checkNextDayUnlockRule(targetDate) {
 
   const now = new Date();
   const todayStr = formatDate(now);
-  if (targetDate > todayStr) {
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const tomorrowStr = formatDate(tomorrow);
+
+  // 1) 后天及以后：一律不可提前预约
+  if (targetDate > tomorrowStr) {
+    return `🚫 仅支持预约当天及明天房间（每日 ${unlockStr} 后开放明天），后天及以后暂未开放预约`;
+  }
+  // 2) 明天（次日）：必须到 13:00 后才开放
+  if (targetDate === tomorrowStr) {
     const nowMin = now.getHours() * 60 + now.getMinutes();
     if (nowMin < unlockMin) {
-      return `⏳ 为避免提前抢房，每日 ${unlockStr} 后才开放次日及以后房间预约（当前尚未到放号时间）`;
+      return `⏳ 为避免提前抢房，每日 ${unlockStr} 后才开放明天教室预约（当前尚未到放号时间）`;
     }
   }
+  // 3) 当天：随时可约
   return null;
 }
 
@@ -1658,7 +1667,7 @@ function renderSettingsView() {
     <div class="card">
       <div class="card-title"><span>🔧 放号规则、课程选项与系统配置</span></div>
       <div class="form-group">
-        <label class="form-label">每日次日放号时间（默认 13:00，此时间前普通老师不可约次日房间；留空关闭限制）</label>
+        <label class="form-label">每日明天放号时间（默认 13:00，普通老师仅可约当天及 13:00 后的明天，后天及以后一律禁约；留空关闭限制）</label>
         <input type="time" class="form-control" id="cfgUnlockTime" value="${escapeHtml(state.settings.nextDayUnlockTime || '')}" />
       </div>
       <div class="form-group">
