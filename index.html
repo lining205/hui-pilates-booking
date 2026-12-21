@@ -1627,6 +1627,7 @@ function renderSettingsView() {
       <div class="card-title">
         <span>📜 系统操作日志（最近 ${filteredLogs.length} 条）</span>
         <div style="display:flex;gap:5px;">
+          <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="exportLogsCSV()">📥 导出日志</button>
           ${state.cloud.enabled ? `<button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="fetchCloudLogs(false)">🔄 刷新</button>` : ''}
         </div>
       </div>
@@ -2421,6 +2422,31 @@ function exportCSVReport() {
   a.download = `慧普拉提排课明细_${formatDate(new Date())}.csv`;
   a.click();
   showToast('已导出 Excel (CSV) 排课表');
+}
+
+
+async function exportLogsCSV() {
+  if (!isSuperAdmin()) return showToast('仅超级管理员可导出日志');
+  let logs = state.logs;
+  if (state.cloud.enabled) {
+    try {
+      const base = state.cloud.url.replace(/\/+$/, '');
+      const res = await fetch(`${base}/rest/v1/pilates_logs?select=*&order=created_at.desc&limit=1000`, { headers: cloudHeaders() });
+      if (res.ok) { const rows = await res.json(); if (Array.isArray(rows) && rows.length) logs = rows; }
+    } catch {}
+  }
+  const filtered = state.logFilter === 'ALL' ? logs : logs.filter(l => l.action === state.logFilter);
+  if (!filtered.length) return showToast('当前筛选下没有日志可导出');
+  const header = ['时间', '类型', '操作人', '详情'];
+  const rows = filtered.map(l => [formatDateTimeShort(l.created_at), l.action, l.operator, l.detail]
+    .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+  const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `慧普拉提操作日志_${state.logFilter === 'ALL' ? '全部' : state.logFilter}_${formatDate(new Date())}.csv`;
+  a.click();
+  showToast(`已导出 ${filtered.length} 条日志 (CSV)`);
 }
 
 function exportBackup() {
