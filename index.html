@@ -512,7 +512,7 @@
 <div class="modal-mask" id="identityModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.4.1</span></div>
+      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.4.2</span></div>
       <button class="close-btn" onclick="closeModal('identityModal')">✕</button>
     </div>
     <div id="loginStatusBanner" style="display:none;background:var(--primary-light);color:var(--primary-dark);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:12px;align-items:center;justify-content:space-between;gap:8px;">
@@ -1509,7 +1509,7 @@ function renderStatsView() {
 
     <div class="card">
       <div class="card-title">
-        <span>🧘‍♀️ 老师课时累计（当天 + 当月）</span>
+        <span>🧘‍♀️ 老师课时累计（当天 + 当月）${isSuperAdmin() ? '<span style="font-size:11px;color:var(--text-sub);font-weight:400;"> 点老师看明细</span>' : ''}</span>
         <span style="font-size:11px;color:var(--text-sub);font-weight:400;">${dayStr} / ${monthStr}</span>
       </div>
       ${teacherRows.length ? `
@@ -1517,8 +1517,8 @@ function renderStatsView() {
           <thead><tr><th>老师</th><th>当天累计</th><th>当月累计</th></tr></thead>
           <tbody>
             ${teacherRows.map(([name, s]) => `
-              <tr>
-                <td><strong>${escapeHtml(name)}老师</strong></td>
+              <tr ${isSuperAdmin() ? `onclick="openTeacherDetail('${escapeHtml(name)}')" style="cursor:pointer;" title="点击查看该老师课时明细"` : ''}>
+                <td><strong>${escapeHtml(name)}老师</strong>${isSuperAdmin() ? ' <span style="color:var(--primary);font-size:11px;">明细 ›</span>' : ''}</td>
                 <td>${s.dayCount ? `<span class="badge badge-green">${s.dayCount}节 · ${fmtHours(s.dayMins)}h</span>` : '<span style="color:var(--text-muted);">0</span>'}</td>
                 <td><strong>${s.monthCount}节 · ${fmtHours(s.monthMins)}h</strong></td>
               </tr>
@@ -1528,6 +1528,44 @@ function renderStatsView() {
       ` : '<div class="empty-state">所选日期与月份暂无排课统计记录</div>'}
     </div>
   `;
+}
+
+
+function openTeacherDetail(teacherName) {
+  if (!isSuperAdmin()) return showToast('仅超级管理员可查看老师课时明细');
+  const dayStr = state.selectedDate;
+  const monthStr = state.selectedMonth;
+  const dayBks = state.bookings.filter(b => b.teacherName === teacherName && b.date === dayStr)
+    .sort((a, b) => getStartMin(a) - getStartMin(b));
+  const monthBks = state.bookings.filter(b => b.teacherName === teacherName && b.date.startsWith(monthStr))
+    .sort((a, b) => a.date.localeCompare(b.date) || getStartMin(a) - getStartMin(b));
+  const dayMins = dayBks.reduce((a, b) => a + getDurMin(b), 0);
+  const monthMins = monthBks.reduce((a, b) => a + getDurMin(b), 0);
+  const rowHtml = b => {
+    const store = state.stores.find(s => s.id === b.storeId);
+    const room = state.rooms.find(r => r.id === b.roomId);
+    const s = getStartMin(b), dur = getDurMin(b);
+    const st = getCourseStyle(b.courseType);
+    return `
+      <div onclick="openDetailModal('${b.id}')" style="cursor:pointer;background:var(--surface-soft);border:1px solid var(--border);border-left:4px solid ${st.border};border-radius:10px;padding:9px 11px;margin-bottom:8px;line-height:1.75;font-size:13px;">
+        <div><strong>${b.date} ${minToTime(s)}-${minToTime(s + dur)}</strong>（${dur}分钟） <span class="badge" style="background:${st.bg};color:${st.text};">${escapeHtml(b.courseType)}</span></div>
+        <div>会员：<strong>${escapeHtml(b.studentName || '未填写')}</strong></div>
+        <div style="color:var(--text-sub);">${escapeHtml(store?.fullName || store?.name || '未知门店')} · ${escapeHtml(room?.name || '未知教室')}${b.notes ? ' · 备注：' + escapeHtml(b.notes) : ''}</div>
+      </div>`;
+  };
+  document.getElementById('detailModalTitle').textContent = teacherName + '老师 · 课时明细';
+  document.getElementById('detailContent').innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <div class="stat-box" style="flex:1;"><div class="stat-num">${dayBks.length}节/${fmtHours(dayMins)}h</div><div class="stat-label">当天 ${dayStr}</div></div>
+      <div class="stat-box" style="flex:1;"><div class="stat-num">${monthBks.length}节/${fmtHours(monthMins)}h</div><div class="stat-label">当月 ${monthStr}</div></div>
+    </div>
+    <div style="font-weight:700;margin:6px 0 8px;">当天课程（${dayBks.length}节）</div>
+    ${dayBks.length ? dayBks.map(rowHtml).join('') : '<div class="empty-state">当天暂无课程</div>'}
+    <div style="font-weight:700;margin:14px 0 8px;">当月全部课程（${monthBks.length}节）</div>
+    ${monthBks.length ? monthBks.map(rowHtml).join('') : '<div class="empty-state">当月暂无课程</div>'}
+    <button class="btn btn-ghost" style="width:100%;margin-top:6px;" onclick="closeModal('detailModal')">关闭</button>
+  `;
+  document.getElementById('detailModal').classList.add('show');
 }
 
 function selectMonth(m) { state.selectedMonth = m; render(); }
@@ -2292,11 +2330,14 @@ function editStore(storeId) {
   if (fullName === null) return;
   if (!fullName.trim()) {
     if (state.stores.length <= 1) return showToast('至少保留一家门店');
-    if (confirm(`确定删除门店「${s.fullName || s.name}」及其教室吗？`)) {
+    const typed = prompt(`⚠️ 删除门店会同时删除该店全部教室，预约将无法显示！\n如确认删除，请输入门店全称「${s.fullName || s.name}」：`);
+    if (typed !== null && typed.trim() === (s.fullName || s.name)) {
       state.stores = state.stores.filter(x => x.id !== storeId);
       state.rooms = state.rooms.filter(r => r.storeId !== storeId);
       if (state.selectedStoreId === storeId) state.selectedStoreId = state.stores[0].id;
       syncAfterAdminChange(); recordLog('系统配置', `删除门店：${s.fullName || s.name}`); showToast('门店已删除');
+    } else if (typed !== null) {
+      showToast('输入的店名不一致，已取消删除');
     }
     return;
   }
