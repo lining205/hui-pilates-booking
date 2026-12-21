@@ -512,7 +512,7 @@
 <div class="modal-mask" id="identityModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.4.2</span></div>
+      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.4.3</span></div>
       <button class="close-btn" onclick="closeModal('identityModal')">✕</button>
     </div>
     <div id="loginStatusBanner" style="display:none;background:var(--primary-light);color:var(--primary-dark);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:12px;align-items:center;justify-content:space-between;gap:8px;">
@@ -873,10 +873,26 @@ async function fetchCloudAll(silent = false) {
   if (!state.cloud.enabled || !state.cloud.url || !state.cloud.anonKey) return;
   try {
     const base = state.cloud.url.replace(/\/+$/, '');
-    const [bkRes, cfgRes] = await Promise.all([
-      fetch(`${base}/rest/v1/pilates_bookings?select=*&order=booking_date.asc,start_slot.asc`, { headers: cloudHeaders() }),
-      fetch(`${base}/rest/v1/pilates_config?select=*`, { headers: cloudHeaders() })
-    ]);
+    const cfgRes = await fetch(`${base}/rest/v1/pilates_config?select=*`, { headers: cloudHeaders() });
+    if (cfgRes.ok) {
+      const cfgRows0 = await cfgRes.json();
+      const found0 = cfgRows0.find(x => x.config_key === 'studio_setup');
+      if (found0 && found0.config_value) {
+        const v0 = found0.config_value;
+        if (v0.stores?.length) state.stores = v0.stores;
+        if (v0.rooms?.length) state.rooms = v0.rooms.map(r => ({ ...r, capacity: getRoomCapacity(r) }));
+        if (Array.isArray(v0.teachers)) state.teachers = v0.teachers;
+        if (Array.isArray(v0.roomLocks)) state.roomLocks = v0.roomLocks;
+        if (v0.settings) {
+          const pin0 = state.settings.adminPin;
+          state.settings = { ...DEFAULT_SETTINGS, ...v0.settings, adminPin: pin0 };
+          state.settings.courseTypes = normalizeCourseTypes(state.settings.courseTypes);
+        }
+        saveConfigLocal();
+        if (document.getElementById('identityModal').classList.contains('show')) renderIdentityList();
+      }
+    }
+    const bkRes = await fetch(`${base}/rest/v1/pilates_bookings?select=*&order=booking_date.asc,start_slot.asc`, { headers: cloudHeaders() });
     if (!bkRes.ok) {
       const errText = await bkRes.text().catch(() => '');
       throw new Error(`拉取失败(${bkRes.status})：${errText.slice(0, 80)}`);
@@ -890,7 +906,7 @@ async function fetchCloudAll(silent = false) {
       notes: r.notes || ''
     }));
 
-    if (cfgRes.ok) {
+    if (false) {
       const cfgRows = await cfgRes.json();
       const found = cfgRows.find(x => x.config_key === 'studio_setup');
       if (found && found.config_value) {
@@ -907,7 +923,10 @@ async function fetchCloudAll(silent = false) {
       }
     }
     if (isSuperAdmin()) await fetchCloudLogs(true);
-    render();
+    const snapStr = JSON.stringify([state.bookings, state.teachers.map(x=>x.id+x.name), state.stores, state.rooms, state.roomLocks]);
+    let snap = snapStr.length; for (let i = 0; i < snapStr.length; i += 97) snap = (snap * 31 + snapStr.charCodeAt(i)) >>> 0;
+    if (snap !== state._lastSnap || !silent) { state._lastSnap = snap; render(); }
+    if (document.getElementById('identityModal').classList.contains('show')) renderIdentityList();
     if (!silent) showToast('已与云端同步最新数据');
   } catch (err) {
     console.error(err);
@@ -935,7 +954,7 @@ async function pushConfigToCloud() {
 
 function startCloudPolling() {
   if (state.syncTimer) clearInterval(state.syncTimer);
-  if (state.cloud.enabled) state.syncTimer = setInterval(() => fetchCloudAll(true), 15000);
+  if (state.cloud.enabled) state.syncTimer = setInterval(() => fetchCloudAll(true), 30000);
 }
 
 // ============================================================
@@ -2192,7 +2211,7 @@ function renderIdentityList() {
   const kw = document.getElementById('teacherSearchInput').value.trim();
   const list = state.teachers.filter(t => !kw || t.name.includes(kw));
   const sel = document.getElementById('loginTeacherSelect');
-  if (!state.teachers.length) { sel.innerHTML = '<option value="">暂未录入老师，请先用超级管理员登录</option>'; return; }
+  if (!state.teachers.length) { sel.innerHTML = '<option value="">老师名单加载中，请稍等几秒…</option>'; return; }
   if (!list.length) { sel.innerHTML = '<option value="">未找到匹配的老师姓名</option>'; return; }
   sel.innerHTML = list.map(t => `<option value="${t.id}">${escapeHtml(t.name)}老师</option>`).join('');
   if (state.currentUserId !== 'GUEST' && state.currentUserId !== 'SUPER_ADMIN' && list.some(t => t.id === state.currentUserId)) sel.value = state.currentUserId;
