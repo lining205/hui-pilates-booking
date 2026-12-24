@@ -512,7 +512,7 @@
 <div class="modal-mask" id="identityModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.4.3</span></div>
+      <div class="modal-title">慧普拉提 · 账号密码登录 <span style="font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-light);padding:2px 6px;border-radius:999px;">v2.4.4</span></div>
       <button class="close-btn" onclick="closeModal('identityModal')">✕</button>
     </div>
     <div id="loginStatusBanner" style="display:none;background:var(--primary-light);color:var(--primary-dark);padding:8px 10px;border-radius:10px;font-size:12px;margin-bottom:12px;align-items:center;justify-content:space-between;gap:8px;">
@@ -732,6 +732,13 @@ function formatDateTimeShort(isoStr) {
   return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+function formatLockTime(isoStr) {
+  if (!isoStr) return '未知（旧记录）';
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return '未知';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+}
+
 function getStartMin(b) { return b.startSlot < 60 ? (480 + b.startSlot * 30) : b.startSlot; }
 function getDurMin(b) { return b.durationSlots <= 12 ? (b.durationSlots * 30) : b.durationSlots; }
 function minToTime(m) { return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
@@ -903,7 +910,7 @@ async function fetchCloudAll(silent = false) {
       teacherId: r.teacher_id, teacherName: r.teacher_name,
       studentName: r.student_name || '', courseType: r.course_type || '私教课',
       date: r.booking_date, startSlot: r.start_slot, durationSlots: r.duration_slots,
-      notes: r.notes || ''
+      notes: r.notes || '', createdAt: r.created_at || ''
     }));
 
     if (false) {
@@ -1054,12 +1061,13 @@ function checkConflicts({ roomId, teacherId, date, startMin, endMin, ignoreId = 
     });
 
     if (maxConc >= cap) {
-      const names = [...new Set(overlapping.map(b => b.teacherName + '老师'))].join('、');
+      const sorted = [...overlapping].sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+      const names = sorted.map(b => `${b.teacherName}老师（${formatLockTime(b.createdAt)} 锁定）`).join('、');
       return {
         type: 'room',
         message: cap > 1
-          ? `该教室在该时段已约满（上限 ${cap} 组，当前已约：${names}）`
-          : `撞时间！该教室在此时间段已被「${names}」预约`
+          ? `该教室在该时段已约满（上限 ${cap} 组，按锁定先后：${names}）`
+          : `撞时间！该教室在此时间段已被预约，按锁定时间先到先得：${names}`
       };
     }
     return { type: 'ok_shared', remaining: cap - maxConc, cap, existingCount: maxConc };
@@ -1570,6 +1578,7 @@ function openTeacherDetail(teacherName) {
         <div><strong>${b.date} ${minToTime(s)}-${minToTime(s + dur)}</strong>（${dur}分钟） <span class="badge" style="background:${st.bg};color:${st.text};">${escapeHtml(b.courseType)}</span></div>
         <div>会员：<strong>${escapeHtml(b.studentName || '未填写')}</strong></div>
         <div style="color:var(--text-sub);">${escapeHtml(store?.fullName || store?.name || '未知门店')} · ${escapeHtml(room?.name || '未知教室')}${b.notes ? ' · 备注：' + escapeHtml(b.notes) : ''}</div>
+        <div style="color:var(--text-sub);font-size:12px;">锁定时间：${formatLockTime(b.createdAt)}</div>
       </div>`;
   };
   document.getElementById('detailModalTitle').textContent = teacherName + '老师 · 课时明细';
@@ -1956,8 +1965,9 @@ async function submitBooking() {
 
   const isEdit = !!state.editingBookingId;
   const oldBk = isEdit ? state.bookings.find(x => x.id === state.editingBookingId) : null;
+  if (state.cloud.enabled) await fetchCloudAll(true);
   const check = checkConflicts({ roomId, teacherId, date, startMin, endMin, ignoreId: state.editingBookingId });
-  if (check && check.type !== 'ok_shared') return showToast(check.message);
+  if (check && check.type !== 'ok_shared') { validateBookingForm(); return showToast(check.message); }
 
   const bkObj = {
     id: isEdit ? state.editingBookingId : uid('bk'),
@@ -2043,6 +2053,7 @@ function openDetailModal(bookingId) {
       <div><strong>课程类型：</strong><span class="badge" style="background:${st.bg};color:${st.text};">${escapeHtml(b.courseType)}</span></div>
       <div><strong>会员姓名：</strong>${escapeHtml(b.studentName || '未填写')}</div>
       <div><strong>备　　注：</strong>${escapeHtml(b.notes || '无')}</div>
+      <div><strong>锁定时间：</strong>${formatLockTime(b.createdAt)} <span style="color:var(--text-sub);font-size:12px;">（提交预约成功的时间，撞时段以此先后为准）</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       ${canEdit ? `
